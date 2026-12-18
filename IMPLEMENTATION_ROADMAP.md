@@ -12,3 +12,9 @@ Evidence inspected and summarized in RESEARCH_AND_RESOURCES.md. Audit covers the
 4. Extend 19–31 with network assembly, gradient routing and training on held-out data. Connect Reef to 32–36 with variable filters, padding and pooling. Build 37–47 in sequence with memory and attention, then 48–52 with reconstruction, generation and independent engineering. Ship each simulation with physical controls, sound, recovery, progressive assistance, unseen fixture, tests and evidence before opening its dependent work. No template duplication.
 
 Use an isolated branch. Run lint, unit tests, static build and real browser suites, deploy a Vercel preview and inspect the served files. Preserve production and roll back by retaining the old deployment. No merge or user-data migration before review.
+
+## Increment 1 review
+
+- Implemented on a dedicated preview route. The two schedules and their mirrored variants share the existing scalar engine. [Test evidence and limitations](TEST_AND_ACCEPTANCE_REPORT.md).
+- Partial • accessibility and device coverage, live-clock stability, guided-only versus independent practice tracking.
+- Pending • consenting human transfer and retention evidence, owner decision, integration and further world conversion. Do not infer mastery from automation.
