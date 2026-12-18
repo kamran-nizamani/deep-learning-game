@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Prism Reef · Signal Isles</title>
+<meta name="theme-color" content="#071c2a">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+html,body,canvas{margin:0;width:100%;height:100%;overflow:hidden}
+body{background:#081b24;color:#fff7dc;font:17px/1.6 system-ui;overscroll-behavior:none}
+canvas{position:fixed;inset:0;touch-action:none;user-select:none;outline:none}
+#announce,#keys{position:fixed;left:-10000px}
+#problem{padding:2rem;position:relative;max-width:38rem;margin:auto}
+</style></head>
+<body>
+<canvas id="ocean" aria-hidden="true"></canvas>
+<canvas id="hud" tabindex="0" role="application" aria-label="Prism Reef. Pilot a kernel scanner at sea." aria-describedby="keys"></canvas>
+<div id="keys">Use WASD or arrows to move. Space fires a pulse or installs a relay. I inspects a scanned patch. Q and E orbit the camera. F changes view. H opens the field manual. Escape pauses. M toggles sound.</div>
+<div id="announce" role="status" aria-live="polite"></div>
+<div id="problem">Starting the scanner… Enable JavaScript and a WebGL capable browser.</div>
+<script type="module" src="./src/reef.js"></script>
+</body></html>

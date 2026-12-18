@@ -25,3 +25,4 @@ jobs:
           for engine in chromium firefox webkit; do
             ENGINE=$engine npm run browser
           done
+          node tests/reef.cjs
