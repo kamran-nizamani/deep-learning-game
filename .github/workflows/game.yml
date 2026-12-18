@@ -27,3 +27,4 @@ jobs:
           done
           node tests/reef.cjs
           node tests/forge.cjs
+          node tests/relay.cjs

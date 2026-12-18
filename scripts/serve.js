@@ -5,9 +5,12 @@ const server=createServer(async(req,res)=>{
   const p=req.url.split('?')[0]
   const file=p==='/'?'/index.html':p
   try{
-    if(!/^\/(index\.html|reef\.html|forge\.html|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
-    const bytes=await readFile((process.argv[2]||'.')+file)
-    res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]+'; charset=utf-8','Cache-Control':'no-store'})
+    if(!/^\/(index\.html|reef\.html|forge\.html|relay\.html|engine\/(LICENSE|three\.(core|module)\.min\.js)|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
+    const source=!process.argv[2]&&file.startsWith('/engine/')?
+      'node_modules/three/'+(file==='/engine/LICENSE'?'LICENSE':'build/'+file.slice(8)):
+      (process.argv[2]||'.')+file
+    const bytes=await readFile(source)
+    res.writeHead(200,{'Content-Type':({'':'text/plain','.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]+'; charset=utf-8','Cache-Control':'no-store'})
     res.end(bytes)
   } catch {res.writeHead(404);res.end()}
 })
