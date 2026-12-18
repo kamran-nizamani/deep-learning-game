@@ -26,3 +26,4 @@ jobs:
             ENGINE=$engine npm run browser
           done
           node tests/reef.cjs
+          node tests/forge.cjs

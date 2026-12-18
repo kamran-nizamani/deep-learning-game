@@ -5,7 +5,7 @@ const server=createServer(async(req,res)=>{
   const p=req.url.split('?')[0]
   const file=p==='/'?'/index.html':p
   try{
-    if(!/^\/(index\.html|reef\.html|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
+    if(!/^\/(index\.html|reef\.html|forge\.html|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
     const bytes=await readFile((process.argv[2]||'.')+file)
     res.writeHead(200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'})[extname(file)]+'; charset=utf-8','Cache-Control':'no-store'})
     res.end(bytes)
