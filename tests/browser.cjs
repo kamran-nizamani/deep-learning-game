@@ -68,6 +68,8 @@ async function run(){
    await act(s);assert.ok(await p.locator('dialog').isVisible());await p.keyboard.press('Escape')
  }
  await p.goto(target+'#practice/19')
+ // Same-document navigation can resolve before the hashchange handler runs.
+ await p.locator('h1').filter({hasText:/^Early stopping$/}).waitFor({state:'visible'})
  assert.equal(await p.locator('h1').innerText(),'Early stopping')
  await act('home')
  await act('settings');await p.locator('[data-pref="low"]').check();await act('close')
