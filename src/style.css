@@ -115,3 +115,11 @@ dialog label.row{display:flex}
 .bits{gap:7px}.bits button{padding:9px 11px}
 .urdu{color:var(--aqua);font-size:.92rem;margin-top:9px}
 @media(max-width:540px){.facts>div{padding:7px 0}.many{column-gap:10px;font-size:.9rem}.arrays{gap:10px}.readings span{width:auto}.readings{gap:4px}.bits button{padding:6px}.plot{max-height:240px}}
+
+code span{display:block}
+.current-line{background:#76d6cb25;border-left:2px solid var(--aqua);padding-left:8px}
+.epoch-picker,.epochs{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-top:10px}
+.epoch-picker button{font-size:.94rem}
+.epoch-picker button.on{outline:2px solid var(--aqua)}
+.epochs button{padding:6px;width:44px}
+@media(max-width:590px){.epochs{display:grid;grid-template-columns:repeat(5,44px)}}

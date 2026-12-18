@@ -42,6 +42,11 @@ async function run(){
      assert.equal(q.issue||'','')
      for(const [i,o] of q.options.entries())if(o.key in opts)await p.locator('[data-choice="'+i+'"]').selectOption(String(o.values.indexOf(opts[o.key])))
      if(id===15)for(const bit of (v?[0,3,5]:[1,2,4]))await act('bit:'+bit)
+     if(id===18){
+       await act('pick:0');await act('epoch:'+q.answers[0])
+       await act('pick:1');await act('epoch:'+q.answers[1])
+       assert.deepEqual(await p.locator('form input').evaluateAll(xs=>xs.map(x=>Number(x.value))),q.answers)
+     }
      if(id===19){await act('cell:1');await act('undo');await act('cell:2')}
      if(v===0){
        await fit()
@@ -62,6 +67,9 @@ async function run(){
  for(const s of ['credits','about','help','rules','terms','privacy','book']){
    await act(s);assert.ok(await p.locator('dialog').isVisible());await p.keyboard.press('Escape')
  }
+ await p.goto(target+'#practice/19')
+ assert.equal(await p.locator('h1').innerText(),'Early stopping')
+ await act('home')
  await act('settings');await p.locator('[data-pref="low"]').check();await act('close')
  await act('practice')
  for(const [width,height] of [[360,780],[844,390],[768,1024],[1920,1080]]){

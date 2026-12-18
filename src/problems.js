@@ -97,12 +97,12 @@ export function problem(id,v=0,params={}){
  case 13:{
    const n=[25000,12000,8000][k],test=select('Test fraction',[0,.2,.25],.2),val=choice('val','Validation fraction of total',[.1,.2,.4],.2)
    const used=choice('use','Select epochs on',['Training','Validation','Test'])
-   return task('Divide the records into disjoint groups. Choose which group guides epoch selection.',{Training:n*(1-test-val),Validation:n*val,Test:n*test},[['All samples',n],['Features',3],['Label','Binary']],[`Reserve ${n} × ${test} = ${n*test} for final testing.`,`Reserve ${n*val} for validation. Subtract both reserves.`],'Fit preprocessing and weights on training data only. Use validation for choices. Keep test records unseen for final evaluation. A zero fraction assumes an external test set.','X_train, X_val, X_test = split_by_id(X)','Both fractions use the original sample count.','Use validation for model selection and leave the test set alone.',{issue:used==='Validation'?'':'Which set can guide decisions without leaking the final result?',kind:'split',test,val})
+   return task('Divide the records into disjoint groups. Choose which group guides epoch selection.',{Training:Math.round(n*(1-test-val)),Validation:n*val,Test:n*test},[['All samples',n],['Features',3],['Label','Binary']],[`Reserve ${n} × ${test} = ${n*test} for final testing.`,`Reserve ${n*val} for validation. Subtract both reserves.`],'Fit preprocessing and weights on training data only. Use validation for choices. Keep test records unseen for final evaluation. A zero fraction assumes an external test set.','X_train, X_val, X_test = split_by_id(X)','Both fractions use the original sample count.','Use validation for model selection and leave the test set alone.',{issue:used==='Validation'?'':'Which set can guide decisions without leaking the final result?',kind:'split',test,val})
  }
  case 14:{
    const input=select('Input width',[3,784,10000],k===2?3:10000),h=choice('units','Hidden units',[8,16,32],[16,32,8][k]),depth=choice('depth','Hidden layers',[1,2,3],2)
    const shape=[input,...seq(depth,()=>h),1],costs=shape.slice(1).map((n,i)=>(shape[i]+1)*n)
-   return task('Assemble a binary classifier. Count weights and biases for each Dense layer, then sum them.',{...Object.fromEntries(costs.map((_,i)=>pair('Layer '+(i+1),0)).map(([s],i)=>[s,costs[i]])),Total:total(costs)},[['Hidden','ReLU'],['Output','Sigmoid · binary cross-entropy']],costs.map((c,i)=>`Layer ${i+1} = (${shape[i]} + 1) × ${shape[i+1]} = ${c}`),'Each output unit learns a weight per input plus one bias. Build the layers, compile with optimizer and loss, then fit and inspect history.','params = (input_dim + 1) * units','Bias count equals output width.','Repeat (previous width + 1) × new width for each layer.',{kind:'net',nodes:shape.map(n=>[n])})
+   return task('Assemble a binary classifier. Count weights and biases for each Dense layer, then sum them.',{...Object.fromEntries(costs.map((x,i)=>['Layer '+(i+1),x])),Total:total(costs)},[['Hidden','ReLU'],['Output','Sigmoid · binary cross-entropy']],costs.map((c,i)=>`Layer ${i+1} = (${shape[i]} + 1) × ${shape[i+1]} = ${c}`),'Each output unit learns a weight per input plus one bias. Build the layers, compile with optimizer and loss, then fit and inspect history.','params = (input_dim + 1) * units','Bias count equals output width.','Repeat (previous width + 1) × new width for each layer.',{kind:'net',nodes:shape.map(n=>[n])})
  }
  case 15:{
    const ids=[[2,4,2,1],[0,3,3,5],[4,1,4,0]][k]
@@ -172,7 +172,7 @@ export function problem(id,v=0,params={}){
  }
 
  case 26:case 27:{
-   const h=[.2+.1*k,.5],x=select('New input',[.5,1,1.5,2],[1,1.5,2][k]),c=[.8,.4]
+   const h=[round(.2+.1*k),.5],x=select('New input',[.5,1,1.5,2],[1,1.5,2][k]),c=[.8,.4]
    const W=[[[0,1,1,1],[.2,1,-1,-1]],[[0,0,0,-1],[0,0,0,1]],[[0,.5,0,.5],[0,1,1,0]],[[0,0,0,1],[0,0,0,-.5]]]
    const {joined,gates,slots}=lstm(h,x,c,W),names=['Forget','Input','Candidate','Output']
    const common={kind:'gates',gates,slots,names}
@@ -200,7 +200,7 @@ export function problem(id,v=0,params={}){
    const correct=r.results.filter(row=>Number(row[3]>=.5)===row[2]).length
    const best=r.history[r.epoch-1]
    const ready=head==='Sigmoid'&&cost==='BCE'&&report==='Validation'
-   return task('Wire two sensors to one binary output using log loss. Choose a safe checkpoint criterion. Read the best epoch and evaluate eight held-out alarms at threshold 0.5.',{'Restore epoch':r.epoch,'Correct alarms':correct,'Test accuracy':correct/8},[['Synthetic samples','24 train · 8 validation · 8 test'],['Model','2 weights + bias · SGD']],r.history.map((e,i)=>`Epoch ${i+1} · [w₁,w₂,b] ${vec(e.w)} · val ${fmt(e.val)}`).concat(`Use epoch ${r.epoch} with validation BCE ${fmt(best.val)}. Compare each p ≥ 0.5 with its label.`),'A sigmoid and binary cross-entropy fit binary alarms. Validation selects the weights. A held-out accuracy estimates generalization only if you do not tune against it. This small live run uses seeded synthetic data.','p = sigmoid(X @ w + b)\nw -= lr * (X.T @ (p-y) / len(y) + 2*l2*w)','Select the minimum validation loss. Ignore training loss when selecting.','Count both correct positives and correct negatives. Divide by 8.',{kind:'train',ready,r,issue:ready?'':'Use a probability output, binary log loss and the validation split.'})
+   return task('Wire two sensors to one binary output using log loss. Choose a safe checkpoint criterion. Read the best epoch and evaluate eight held-out alarms at threshold 0.5.',{'Restore epoch':r.epoch,'Correct alarms':correct,'Test accuracy':correct/8},[['Synthetic samples','24 train · 8 validation · 8 test'],['Model','2 weights + bias · SGD']],r.history.map((e,i)=>`Epoch ${i+1} · [w₁,w₂,b] ${vec(e.w)} · val ${fmt(e.val)}`).concat(`Use epoch ${r.epoch} with validation BCE ${fmt(best.val)}. Compare each p ≥ 0.5 with its label.`),'A sigmoid and binary cross-entropy fit binary alarms. Validation selects the weights. A held-out accuracy estimates generalization only if you do not tune against it. This small live run uses seeded synthetic data.','p = sigmoid(X @ w + b)\nw -= lr * (X.T @ (p-y) / len(y) + 2*l2*w)','Select the minimum validation loss. Expand exact values to resolve close epochs.','Count both correct positives and correct negatives. Divide by 8.',{kind:'train',ready,r,issue:ready?'':'Use a probability output, binary log loss and the validation split.'})
  }
  default:throw new RangeError('Unknown mission')
  }

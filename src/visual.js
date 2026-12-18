@@ -68,6 +68,12 @@ function picture(q,step,a){
  }
 }
 export function visual(q,step,a){
- if(q.kind==='chart')return chart(q.data,step)
+ if(q.kind==='chart'){
+   const restore=a.params?.pick==='Restore'
+   return chart(q.data,step<q.data.val.length&&step<q.steps.length-1?step:-1)+(a.solved?'':`<div class="epoch-picker"><span>Tap an epoch to set</span>
+    <button class="${restore?'':'on'}" aria-pressed="${!restore}" data-act="pick:0">Stop</button>
+    <button class="${restore?'on':''}" aria-pressed="${restore}" data-act="pick:1">Restore</button></div>
+    <div class="epochs">${repeat(q.data.val.length,i=>`<button data-act="epoch:${i+1}" aria-label="Epoch ${i+1}" class="${Number(a.answers[restore?1:0])===i+1?'picked':''}">${i+1}</button>`)}</div>`)
+ }
  return picture(q,step,a)+`<div class="facts ${q.rows.length>5?'many':''}">${q.rows.map(([k,v],i)=>`<div class="${step===i?'lit':''}"><span>${k}</span><strong>${v}</strong>${q.kind==='bars'?`<i style="width:${Math.min(100,Math.abs(+v)*30)}%"></i>`:''}</div>`).join('')}</div>`
 }

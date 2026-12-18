@@ -1,6 +1,6 @@
 export const key='signal-isles-v1'
 export const defaults={mute:true,music:32,fx:55,air:25,still:false,low:false,large:false,urdu:false}
-export const fresh=()=>({version:1,revision:0,prefs:{...defaults},done:{},active:null,seen:false,tries:{}})
+export const fresh=()=>({version:1,revision:0,prefs:{...defaults},done:{},active:null,campaign:null,seen:false,tries:{}})
 export function decode(raw){
  const s=fresh()
  try{
@@ -16,6 +16,9 @@ export function decode(raw){
    for(let i=0;i<30;i++){
      if(['solo','guided'].includes(a.done?.[i])&&(i===0||s.done[i-1]))s.done[i]=a.done[i]
      s.tries[i]=clamp(a.tries?.[i],10000)
+   }
+   if(a.campaign&&a.campaign.practice===false){
+     s.campaign=decode(JSON.stringify({version:1,active:a.campaign,done:s.done})).active
    }
    const x=a.active
    if(x&&Number.isInteger(x.id)&&x.id>=0&&x.id<30&&(x.practice===true||!x.id||s.done[x.id-1])){

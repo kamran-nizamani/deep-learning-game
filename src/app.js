@@ -47,6 +47,11 @@ let state=fresh(),screen='home',current=null,timer=null,speed=1,undo=[],preview=
 function warn(text){$('#notice').textContent=text}
 try{state=decode(localStorage.getItem(key))}catch{warn('Storage unavailable. Progress lasts for this tab.')}
 let prefs=state.prefs
+function restoreCampaign(){
+ if(!state.campaign)return false
+ state.active=state.campaign;state.campaign=null;undo=[];error='';save()
+ return true
+}
 function save(){
  if(blocked)return
  try{
@@ -82,6 +87,8 @@ function draw(page=screen){
 function start(id,practice=false,v=0,round=0){
  if(id<0||id>=30||(!practice&&id>completed()))return
  stop();undo=[];error=''
+ if(practice&&state.active&&!state.active.practice)state.campaign=state.active
+ if(!practice)state.campaign=null
  state.active={id,practice,round,v,params:{},answers:[],hint:0,step:-1,solved:false,assisted:false}
  save();draw('mission')
 }
@@ -93,7 +100,7 @@ function mission(){
  const controls=q.options.map((o,i)=>`<label>${o.label}<select data-choice="${i}" ${solved?'disabled':''}>${o.values.map((x,j)=>`<option value="${j}" ${x===o.value?'selected':''}>${esc(x)}</option>`).join('')}</select></label>`).join('')
  const steps=step>=0?`<section class="trace"><small>Operation ${step+1} / ${q.steps.length}</small><p aria-live="polite">${esc(q.steps[step]||q.steps.at(-1))}</p>
  <div class="row">${btn('prev','← Back','',!step)}${btn('auto',timer?'Pause trace':'Replay')}${btn('next','Step →','',step>=q.steps.length-1)}${btn('speed',speed+'×','plain')}${btn('hide','Hide','plain')}</div>
- <code>${esc(q.code)}</code></section>`:''
+ <code>${q.code.split('\n').map((line,i,lines)=>`<span class="${i===Math.min(lines.length-1,Math.floor(step*lines.length/q.steps.length))?'current-line':''}">${esc(line)}</span>`).join('')}</code></section>`:''
  app.innerHTML=`<header><nav>${btn(practice?'practice':'map','‹ Map')}<small>${regions[region(id)]} · ${id+1}/30</small></nav><nav>${mute()}${btn('pause','Ⅱ Pause')}</nav></header>
  <main class="mission surface">
  <div class="visual"><div id="art">${visual(q,step,a)}</div><div class="controls">${controls}</div>${steps}</div>
@@ -166,28 +173,37 @@ function dispatch(action){
  switch(act){
  case 'cell':
    if(!a.solved){
-     snapshot();a.params.cell=n;a.step=-1;save();mission()
+     snapshot();a.params.cell=n;a.step=a.step<0?-1:n;save();mission()
      $('[data-act="cell:'+n+'"]')?.focus({preventScroll:true})
    }break
  case 'bit':
    change({['bit'+n]:current.input[n]?0:1})
    $('[data-act="bit:'+n+'"]')?.focus({preventScroll:true});break
  case 'home':draw('home');break
- case 'play':if(state.active)draw('mission');else if(!state.seen)dispatch('tutorial');else if(completed()===30)dispatch('practice');else start(completed());break
+ case 'play':restoreCampaign();if(state.active)draw('mission');else if(!state.seen)dispatch('tutorial');else if(completed()===30)dispatch('practice');else start(completed());break
  case 'mute':prefs.mute=!prefs.mute;sound(prefs);save();draw();break
  case 'pause':sound(prefs,true);modal('Paused',`<p>The current signal is saved on this device when browser storage is available.</p><nav>${btn('close','Resume','primary')}${btn('settings','Settings')}${btn('reset','Restart')}${btn('home','Title')}</nav>`);break
  case 'advance':
    if(!a.solved)return
    if(a.practice)start(a.id,true,a.v+1)
    else if(!a.round)start(a.id,false,a.v+1,1)
-   else if(a.id===29){state.active=null;save();draw('home');modal('Every beacon is lit',`<p>You restored all 30 signals. Review the missions you solved with help, or experiment with new data.</p>${btn('practice','Review voyage','primary')}`)}
+   else if(a.id===29){state.active=null;state.campaign=null;save();draw('home');modal('Every beacon is lit',`<p>You restored all 30 signals. Review the missions you solved with help, or experiment with new data.</p>${btn('practice','Review voyage','primary')}`)}
    else start(a.id+1)
    break
  case 'reset':case 'variant':start(a.id,a.practice,a.v+(act==='variant'?1:0),a.round)
    if(act==='reset'&&a.assisted){state.active.assisted=true;save()}break
  case 'undo':if(undo.length){const helped=a.assisted;state.active=undo.pop();state.active.assisted||=helped;save();error='';mission()}break
+ case 'epoch':{
+   if(a.id!==18||a.solved)return
+   snapshot()
+   const i=a.params.pick==='Restore'?1:0
+   a.answers[i]=String(n);error='';save();mission()
+   $('[data-act="epoch:'+n+'"]')?.focus({preventScroll:true})
+   break
+ }
+ case 'pick':a.params.pick=n?'Restore':'Stop';save();mission();$('[data-act="pick:'+n+'"]')?.focus({preventScroll:true});break
  case 'hint':if(a.hint<3){a.assisted=true;a.hint++;save();mission();break}
- case 'inspect':a.assisted=true;tick(0);$('#art').scrollIntoView({block:'nearest'});break
+ case 'inspect':a.assisted=true;tick(current.kind==='grid'?current.index:0);$('#art').scrollIntoView({block:'nearest'});break
  case 'prev':tick(Math.max(0,a.step-1));break
  case 'next':tick(a.step+1);break
  case 'hide':tick(-1);break
@@ -224,15 +240,15 @@ function pages(act,n){
  switch(act){
  case 'map':case 'practice':preview=act==='practice';chapter=region(state.active?.id??Math.min(completed(),29));draw('map');break
  case 'chapter':chapter=n;draw('map');break
- case 'go':if(state.active?.id===n&&state.active.practice===preview)draw('mission');else start(n,preview);break
+ case 'go':if(!preview&&state.campaign?.id===n)restoreCampaign();if(state.active?.id===n&&state.active.practice===preview)draw('mission');else start(n,preview);break
  case 'tutorial':modal('Your first beacon',`<p>Read the signal, then adjust the instruments. A change resets your prediction.</p><p>Make a prediction and check it. Choose Inspect to walk through the calculations, one step at a time.</p><p>Each beacon takes a guided run and a fresh case. Practice lets you jump to any topic.</p><nav>${btn('begin','Start voyage','primary')}${btn('begin','Skip','plain')}</nav>`);break
- case 'begin':state.seen=true;save();if(state.active)draw('mission');else start(Math.min(completed(),29));break
+ case 'begin':state.seen=true;restoreCampaign();save();if(state.active)draw('mission');else start(Math.min(completed(),29));break
  case 'settings':modal('Settings',`${Object.entries({mute:'Mute all sound',low:'Low graphics',still:'Reduced motion',large:'Large text',urdu:'Roman Urdu tips'}).map(([k,v])=>`<label class="row"><input type="checkbox" data-pref="${k}" ${prefs[k]?'checked':''}>${v}</label>`).join('')}
  ${Object.entries({music:'Music',fx:'Effects',air:'Ambience'}).map(([k,v])=>`<label>${v}<input type="range" min="0" max="100" value="${prefs[k]}" data-pref="${k}"></label>`).join('')}
  <nav>${btn('access','Accessibility')}${btn('erase','Clear progress','plain')}</nav>`);break
  case 'erase':modal('Clear this voyage?',`<p>This removes all saved checkpoints, results and settings in this browser.</p>${btn('wipe','Clear everything')} ${btn('close','Cancel')}`);break
  case 'wipe':{let rev=state.revision;state=fresh();state.revision=rev;prefs=state.prefs;save();sound(prefs);draw('home');break}
- case 'rules':modal('How to play',`<p>Choose a signal. Use the controls to change inputs, then solve every field. Round only at the end unless a task says otherwise. Use a minus sign for negative values.</p><p>Hints and Inspect mark a case as guided. Restart or try a fresh case to work independently. A completed second case lights a beacon and opens the next mission. No points are lost on retries.</p><p>Practice is open from the start. Switching missions replaces the current unfinished checkpoint. Completed beacons stay lit. Code examples illustrate equivalent operations. The browser runs JavaScript.</p>${btn('tutorial','Replay tutorial')} ${btn('help','Help')}`);break
+ case 'rules':modal('How to play',`<p>Choose a signal. Use the controls to change inputs, then solve every field. Round only at the end unless a task says otherwise. Use a minus sign for negative values.</p><p>Hints and Inspect mark a case as guided. Restart or try a fresh case to work independently. A completed second case lights a beacon and opens the next mission. No points are lost on retries.</p><p>Practice is open from the start. Practice preserves your campaign checkpoint. Continue resumes the campaign first. Starting a different campaign mission replaces the previous checkpoint. Completed beacons stay lit. Code examples illustrate equivalent operations. The browser runs JavaScript.</p>${btn('tutorial','Replay tutorial')} ${btn('help','Help')}`);break
  case 'help':modal('Help & feedback',`<p>Use Tab and Enter or tap the controls. Escape pauses the mission or closes a dialog. Restart clears this case. Undo steps back through edits before submission.</p><p>Use a recent browser with JavaScript. If a page fails to load, reconnect and reload. Keep one tab open to save progress. Turn sound on after a click.</p>${btn('access','Accessibility')} ${contact}`);break
  case 'access':modal('Accessibility',`<p>Use keyboard controls or touch, with no timers on answers. Numeric labels accompany plots. Pause or step through any trace. Large text, reduced motion, graphics and audio controls are in Settings.</p>${btn('settings','Settings')} ${contact}`);break
  case 'about':modal('About Signal Isles','<p>Repair a chain of beacons while learning to trace neural networks. For beginners and students revising deep learning. An independent project.</p>'+people);break
@@ -248,3 +264,14 @@ sheet.addEventListener('input',e=>{
  if(k){prefs[k]=e.target.type==='checkbox'?e.target.checked:+e.target.value;save();sound(prefs);draw()}
  if(e.target.id==='find')for(const section of sheet.querySelectorAll('section'))section.hidden=!section.textContent.toLowerCase().includes(e.target.value.toLowerCase())
 })
+
+function practiceLink(){
+ const match=location.hash.match(/^#practice\/([1-9]|[12]\d|30)$/)
+ if(!match)return
+ const id=Number(match[1])-1
+ if(state.active?.practice&&state.active.id===id)draw('mission')
+ else start(id,true)
+ history.replaceState(null,'',location.pathname+location.search)
+}
+practiceLink()
+window.addEventListener('hashchange',practiceLink)
