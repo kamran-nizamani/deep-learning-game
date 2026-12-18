@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.vercel/
+.env*
+!.env.example
+*.log
+coverage/
+test-results/
+*.pptx
+*.pdf
+*.ipynb
+*.docx

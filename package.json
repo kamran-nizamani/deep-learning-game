@@ -1,0 +1,16 @@
+{
+  "name": "signal-isles",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "test": "node --test tests/*.test.js",
+    "build": "node scripts/build.js",
+    "browser": "node tests/browser.cjs",
+    "lint": "node scripts/lint.js"
+  }
+}
