@@ -65,6 +65,15 @@ const url=process.env.GAME_URL||'http://127.0.0.1:4173/relay.html'
    await travel('5',1450)
    await input('e')
    assert.equal((await input(' ')).mode,'pulse')
+   if(phone){
+    await p.setViewportSize({width:844,height:390})
+    await tick(500)
+    await p.touchscreen.tap(592,352)
+    assert.equal((await tick(100)).held,'true')
+    await p.touchscreen.tap(592,352)
+    assert.equal((await tick(100)).held,'false')
+    await p.setViewportSize({width,height});await tick(120)
+   }
    if(!phone){
     await input(' ');await input('e')
     assert.equal((await input('q')).frame,'0')

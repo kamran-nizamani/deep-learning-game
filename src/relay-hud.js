@@ -5,7 +5,7 @@ export class Instruments{
  constructor(canvas){this.canvas=canvas;this.c=canvas.getContext('2d');this.hits=[]}
  pick(x,y){return this.hits.findLast(b=>x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)?.id}
  draw(m,cam,w,h,touch){
-  const c=this.c,small=w<700,low=h<470,pad=small||low?10:22
+  const c=this.c,small=w<560,low=h<490||w<700,pad=small||low?10:22
   const compact=small||low,run=m.mode==='pulse',won=m.mode==='won',g=m.g
   c.setTransform(this.canvas.width/w,0,0,this.canvas.height/h,0,0);c.clearRect(0,0,w,h)
   const hits=this.hits=[]
@@ -73,6 +73,17 @@ export class Instruments{
    return
   }
   const by=h-pad-52
+  if(run&&h<620&&w>=515){
+   // A stacked trace would cover the lower pair of sensors in landscape.
+   const b=Math.min(w-pad*2-254,418),x=(w-b-254)/2
+   rect(x,by,b,52,11)
+   type('TIDE '+(m.tide+1)+' / '+list.length+'     •     '+(m.held?'HELD':'IN TRANSIT')+'     •     TARGET '+m.line.goal,x+b/2,by+14,11,gold,'center',b-16)
+   type(operation(g,m.line,m.stage),x+b/2,by+35,17,white,'center',b-16)
+   btn('q',touch?'‹':'Q   ‹',x+b+8,by,59,52)
+   btn(' ',m.action,x+b+74,by,114,52,dark,mint,16)
+   btn('e',touch?'›':'›   E',x+b+195,by,59,52)
+   return
+  }
   if(run){
    const b=Math.min(w-2*pad,470)
    rect((w-b)/2,by-84,b,76,13)
