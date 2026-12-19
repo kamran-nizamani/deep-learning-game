@@ -43,7 +43,7 @@ function launch(context:WebGL2RenderingContext){
  }
  function sound(name:string,s?){
   audio.cue(name)
-  if(s&&audio.ac&&prefs.fx){
+  if(s&&audio.ac&&audio.mix&&prefs.fx){
    const a=audio.ac,t=a.currentTime,o=a.createOscillator(),v=a.createGain(),pan=a.createStereoPanner()
    const u=stage.project(s)
    pan.pan.value=clamp((u?2*u[0]/innerWidth-1:0),-1,1)

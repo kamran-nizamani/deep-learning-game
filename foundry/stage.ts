@@ -1,6 +1,6 @@
 import * as T from '../engine/three.module.min.js'
 import {Assets} from '../src/relay-kit.js'
-import {clamp,hot,leaf,ice,iris,rose,type Pilot,type Room,type Station} from './engine.ts'
+import {dist,clamp,hot,leaf,ice,iris,rose,type Pilot,type Room,type Station} from './engine.ts'
 
 const pi=Math.PI,flat=pi/2,vec=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const abyss='#081329',metal='#254365',slate='#19304c',pearl='#e7f4ff',orange='#fc650e'
@@ -22,7 +22,7 @@ function cosmos(scene,accent){
     col+=.095*(accent+vec3(.4,.12,.55))*exp(-7.*abs(y-.07-.09*cloud));
     vec2 uv=vec2(atan(d.x,d.z),asin(d.y))*104.;
     float r=hash(floor(uv));
-    col+=step(.953,r)*smoothstep(.14,.02,length(fract(uv)-.5))*vec3(.68,.86,1.);
+    col+=step(.953,r)*(1.-smoothstep(.02,.14,length(fract(uv)-.5)))*vec3(.68,.86,1.);
     vec3 axis=normalize(vec3(-.44,.19,-1.));
     vec2 p=vec2(dot(d,normalize(cross(axis,vec3(0,1,0)))),dot(d,normalize(cross(normalize(cross(axis,vec3(0,1,0))),axis))));
     float rad=length(p)/.207;
