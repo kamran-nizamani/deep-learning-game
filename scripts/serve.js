@@ -5,7 +5,7 @@ const server=createServer(async(req,res)=>{
   const p=req.url.split('?')[0]
   const file=p==='/'?'/index.html':p
   try{
-    if(!/^\/(index\.html|practice\.html|foundry\/[\w-]+\.js|reef\.html|forge\.html|relay\.html|engine\/(LICENSE|three\.(core|module)\.min\.js)|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
+    if(!/^\/(index\.html|tidewright\.html|practice\.html|foundry\/[\w-]+\.js|reef\.html|forge\.html|relay\.html|engine\/(LICENSE|three\.(core|module)\.min\.js)|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
     const source=!process.argv[2]&&file.startsWith('/engine/')?
       'node_modules/three/'+(file==='/engine/LICENSE'?'LICENSE':'build/'+file.slice(8)):
       (process.argv[2]||'.')+file

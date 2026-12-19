@@ -12,7 +12,7 @@ const expected={
  'engine/LICENSE':'bfe119ea4fd413f5f7ca3fcd63adb0c4a073ed39daa2fe7d3e6b769e21272601'
 }
 let raw=0,gzip=0
-const files=['index.html','practice.html','reef.html','forge.html','relay.html',...modules.map(n=>'engine/'+n),...(await readdir('src')).filter(f=>/^[\w-]+\.(js|css)$/.test(f)).map(f=>'src/'+f)]
+const files=['index.html','tidewright.html','practice.html','reef.html','forge.html','relay.html',...modules.map(n=>'engine/'+n),...(await readdir('src')).filter(f=>/^[\w-]+\.(js|css)$/.test(f)).map(f=>'src/'+f)]
 for (const f of files) {
  const source=f.startsWith('engine/')?'node_modules/three/'+(f==='engine/LICENSE'?'LICENSE':'build/'+f.slice(7)):f
  const data=await readFile(source)
