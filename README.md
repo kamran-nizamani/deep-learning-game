@@ -1,60 +1,55 @@
-# Signal Isles
+# Neural Foundry • Signal Isles
 
-[Play the game](https://deep-learning-game.vercel.app) · [Early stopping](https://deep-learning-game.vercel.app/#practice/19) · [CNN filter](https://deep-learning-game.vercel.app/#practice/20) · [LSTM memory](https://deep-learning-game.vercel.app/#practice/28)
+[Enter the station](https://deep-learning-game.vercel.app/) · [Engineering and curriculum](docs/foundry.md) · [Design research](docs/foundry-decisions.md)
 
-![The Signal Isles opening scene](docs/opening.webp)
+Restore a silent computational station. Move an engineer across 33 connected decks. Carry two inputs to a broken neuron, install signed weights, add bias and connect the output chamber. Ignite it, inspect each signal and correct the machine. A working output opens transit to the next deck.
 
-A browser game about repairing beacons with neural network calculations. Follow 30 missions across five islands or jump into a practice problem. Every mission has an English explanation, an optional Roman Urdu tip, adjustable inputs, a staged hint sequence and an operation trace. The final mission fits a small sigmoid classifier on seeded synthetic data.
+### Controls
 
-## Try a short demonstration
+| Action | Desktop | Touch |
+|---|---|---|
+| Move | WASD, arrows, click ground | Tap the floor or drag at the lower left |
+| Aim | Drag empty floor, wheel to zoom | Drag the scene, pinch to zoom |
+| Approach and use | Click a marker or a component | Tap a marker or a component |
+| Carry | F to lift or release, drag part to mount | F or tap part then socket |
+| Turn or tune | R near a part or while holding it | Turn button |
+| Activate, inspect | E to use, right click to inspect | Use or open Kit to locate equipment |
+| Jump | Space | Up arrow |
+| View | M for overhead, G for close views | Map and Lens |
+| Trace | Space to hold, arrows to step, P to replay | Hold, chevrons, Replay |
+| Mission, hints and settings | Tab, H, Escape | Kit, ?, pause |
 
-Open [Early stopping](https://deep-learning-game.vercel.app/#practice/19). Look for the lowest validation loss so far. Mark **Stop** after two consecutive misses and **Restore** at the best checkpoint. Check the prediction, then inspect each epoch and change the patience. Use **Change case** to try a curve where a later recovery might happen after the training run has stopped.
+Visit the transit map from pause to revisit unlocked decks. New Game asks before replacing progress. Restart Deck resets only the current machine. The settings menu includes rebinding, low graphics, reduced motion, larger prompts, sound switches and playback speed. Browser storage is local to the origin and browser profile.
 
-![Training and validation with the early stopping exercise](docs/mission19.webp)
+### Run
 
-In [Edge finder](https://deep-learning-game.vercel.app/#practice/20), choose a landing, multiply the aligned entries and fill the map. Inspect the signed product grid. The [two-slot memory exercise](https://deep-learning-game.vercel.app/#practice/28) asks you to combine retained and written content separately for each slot.
-
-![CNN kernel and feature map](docs/mission20.webp)
-
-## Controls
-
-- Set sail to try the tutorial. Continue restores the last campaign checkpoint. Finish two cases to light a beacon. The second case determines guided or solo status.
-- Use Tab, Enter, touch or a mouse. Escape pauses a mission or closes a dialog. Use Inspect for a step-by-step solution, Back or Step for manual playback and Replay to run it automatically.
-- Search the Field guide to practice individual concepts. A practice link has the form `/#practice/19` with a one-based mission number.
-- Settings controls sound, motion, graphics, text size, Roman Urdu tips and reset. Saves stay in this browser. Use one active tab.
-- [Mobile LSTM walkthrough screenshot](docs/phone27.webp)
-
-## Run locally
-
-Use Node.js 24 and npm. The game has no runtime packages, environment secrets or database. Serve it over HTTP for module loading.
+Use Node 24 and npm. The runtime uses Three.js. TypeScript is a development dependency. The build emits local JavaScript modules, shaders and the Three license. No API key or account is required.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
+npm run typecheck
 npm run lint
 npm test
 npm run build
-npm run dev
+node scripts/serve.js dist
 ```
 
-Open http://127.0.0.1:4173. For the built version run `node scripts/serve.js dist` instead of the development server.
-
-Run browser tests with the built server already listening. Use a separate shell.
+Open http://127.0.0.1:4173/. Run `npm run build` again after editing. In a second terminal with the server running, install the pinned browser driver and play the game.
 
 ```sh
 npm install --no-save --package-lock=false playwright@1.58.2
 npx playwright install chromium firefox webkit
-npm run browser
+node tests/world.cjs
 ```
 
-Set `ENGINE` to chromium, firefox or webkit. Optional `CHROME_PATH` selects a locally installed Chromium executable. Set `CAPTURE` to an existing screenshot directory. Use `GAME_URL` to test a specific deployment without changing the default local URL. The journey runs in a fresh Playwright context and clears only its own test progress.
+`CAPTURE` may point to an existing directory for screenshots and an input log. `CHROME_PATH` selects a local Chromium executable. The new world requires WebGL 2. See the [CI workflow](.github/workflows/game.yml) for older game regression tests.
 
-## Project notes
+### Preserved editions
 
-- [Mission and source mapping](docs/curriculum.md)
-- [Architecture, numerical conventions, QA and deployment](docs/engineering.md)
-- [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md)
+- [Original practice campaign](https://deep-learning-game.vercel.app/practice.html) · [course topic map](docs/curriculum.md)
+- [Prism Reef](https://deep-learning-game.vercel.app/reef.html) · [Beacon Forge](https://deep-learning-game.vercel.app/forge.html) · [Storm Relay](https://deep-learning-game.vercel.app/relay.html)
 
-This beta uses original exercises based on provided topics. It does not distribute course decks, worksheets, answer keys, datasets or student records. Full-scale MNIST, IMDB and NASA notebook training and instructor acceptance are outside the verified browser exercises.
+The other root design and audit files describe earlier iterations. This release uses original small datasets and fixtures. It does not redistribute lectures, quizzes or notebooks. No external course provider has certified this game.
 
 ## Credits
 

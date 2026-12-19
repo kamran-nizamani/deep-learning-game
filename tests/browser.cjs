@@ -1,6 +1,6 @@
 const {chromium,firefox,webkit}=require('playwright')
 const assert=require('node:assert/strict')
-const target=process.env.GAME_URL||'http://127.0.0.1:4173/'
+const target=process.env.GAME_URL||'http://127.0.0.1:4173/practice.html'
 const engine=process.env.ENGINE||'chromium'
 async function run(){
  const b=await ({chromium,firefox,webkit})[engine].launch({executablePath:process.env.CHROME_PATH||undefined})
