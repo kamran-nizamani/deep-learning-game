@@ -56,7 +56,9 @@ export class Overlay {
   btn('map',stage.view===1?'3D':'Map',w-pad-96,pad,46)
   btn('hint','?',w-pad-147,pad,46)
   if(!phone)btn('bag','Tab  /  Kit',w-pad-242,pad,90)
-  const target=m.objective
+  const cargo=m.hand?r.get(m.hand):undefined
+  const fits=cargo?r.open().filter(s=>s.tag===cargo.tag):[]
+  const target=cargo&&fits.length?'Install '+cargo.name+'  →  '+fits.map(s=>s.name).join(' or '):m.objective
   const msg=(s,y,color=white,bold=false)=>{
    const b=Math.min(w-pad*2,Math.max(142,Math.min(820,s.length*8.4*scale+40)))
    const size=(small?13:15)*scale

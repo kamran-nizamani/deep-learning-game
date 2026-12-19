@@ -171,6 +171,22 @@ export class Stage{
   if(q.z< -1||q.z>1||Math.abs(q.x)>1.1||Math.abs(q.y)>1.1)return
   return [(q.x+1)*innerWidth/2,(1-q.y)*innerHeight/2]
  }
+ pick(m:Pilot,x:number,y:number){
+  // Logical volumes stay stable as the visible mesh bobs or its rotor spins.
+  const ray=new T.Raycaster()
+  ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),this.camera)
+  let best=Infinity,hit=''
+  for(const s of m.objects){
+   if(m.hand&&s.kind!=='socket'||s.kind==='gate'&&!m.won)continue
+   const core=s.kind==='core',gate=s.kind==='gate'
+   const pos=vec(s.x,m.room.height(s.x,s.z)+(gate?2:core?1.46:(s.kind==='part'||m.room.at(s.id)) ? .9 : .43),s.z)
+   const contact=ray.ray.intersectSphere(new T.Sphere(pos,gate?2:core?1.4:.83),vec())
+   if(!contact)continue
+   const dist=ray.ray.origin.distanceToSquared(contact)
+   if(dist<best){hit='@'+s.id;best=dist}
+  }
+  return hit
+ }
  floor(x,y){
   const ray=new T.Raycaster()
   ray.setFromCamera(new T.Vector2(2*x/innerWidth-1,1-2*y/innerHeight),this.camera)

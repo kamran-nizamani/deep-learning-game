@@ -101,7 +101,7 @@ function launch(context:WebGL2RenderingContext){
    button('Settings',()=>page('settings'));button('Controls',()=>page('help'))
    button('Restart deck',()=>page('restart'));button('New game',()=>page('wipe'))
    button('Title',()=>{wake();title=true;stage.view=0;audio.ac?.suspend()})
-   const a=el('a',' Practice archive') as HTMLAnchorElement;a.href='./practice.html'
+   const a=el('a',' Practice archive') as HTMLAnchorElement;a.href=location.protocol==='file:'?'https://deep-learning-game.vercel.app/practice.html':'./practice.html'
   }else if(which==='world'||which==='final'){
    text(prefs.clears.length+' / '+missions.length+' decks restored  •  '+(prefs.badges.join(' · ')||'No medals yet'))
    button(which==='final'?'Return to title':'Back',()=>{wake();if(which==='final')title=true})
@@ -126,7 +126,7 @@ function launch(context:WebGL2RenderingContext){
   }else if(which==='bag'){
    text(m.room.goal);text(m.hand?'Carrying '+m.room.get(m.hand).name+' '+m.room.read(m.hand):'Hands free')
    button('Return',wake);button('Request hint',()=>{wake();m.hint()})
-   if(m.last)button('Replay signal',()=>{wake();m.start()})
+   if(m.last&&!m.playing)button('Replay signal',()=>{wake();m.start()})
    el('h2','Locate equipment • approach only')
    for(const s of m.objects.filter(v=>v.kind!=='cache')){
     const part=m.room.at(s.id)
@@ -192,8 +192,9 @@ function launch(context:WebGL2RenderingContext){
  hud.oncontextmenu=e=>e.preventDefault()
  hud.onwheel=e=>{e.preventDefault();stage.zoom=clamp(stage.zoom*Math.exp(e.deltaY*.001),.64,1.7)}
  const spread=()=>{const [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
+ const hit=(x:number,y:number)=>ui.pick(x,y)||(!m.playing&&!title?stage.pick(m,x,y):'')
  hud.onpointerdown=e=>{
-  const x=e.clientX,y=e.clientY,t=ui.pick(x,y)
+  const x=e.clientX,y=e.clientY,t=hit(x,y)
   hud.setPointerCapture(e.pointerId);audio.unlock()
   const joy=!title&&!t&&e.pointerType==='touch'&&x<innerWidth*.27&&y>innerHeight*.41
   if(joy)stick=[x,y,0,0]
@@ -201,7 +202,7 @@ function launch(context:WebGL2RenderingContext){
  }
  hud.onpointermove=e=>{
   const a=pointers.get(e.pointerId)
-  if(!a)return
+  if(!a){hud.style.cursor=hit(e.clientX,e.clientY)?'pointer':'grab';return}
   const dx=e.clientX-a.x,dy=e.clientY-a.y,len=pointers.size===2?spread():0
   a.x=e.clientX;a.y=e.clientY;a.d+=Math.hypot(dx,dy)
   if(a.joy&&stick){
@@ -214,7 +215,7 @@ function launch(context:WebGL2RenderingContext){
   const a=pointers.get(e.pointerId);pointers.delete(e.pointerId)
   if(!a)return
   if(a.joy)stick=null
-  const x=e.clientX,y=e.clientY,dest=ui.pick(x,y)
+  const x=e.clientX,y=e.clientY,dest=hit(x,y)
   if(a.id.startsWith('@')&&e.button===2){m.seek(a.id.slice(1),'look');return}
   if(a.d<10){if(a.id)act(a.id)
    else if(!title&&!m.playing){const pos=stage.floor(x,y);if(pos)m.go(pos.x,pos.z)}
