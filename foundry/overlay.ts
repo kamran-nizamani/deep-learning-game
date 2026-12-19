@@ -115,10 +115,10 @@ export class Overlay {
     const s=m.near
     const interaction=hand?'Install':s?.kind==='part'||s&&r.at(s.id)?'Lift':s?.kind==='rotor'?'Turn':'Use'
     btn('use',(small?'':keys[4].toUpperCase()+'  ')+interaction,right-89,by,89,45,true)
-    btn('grab',small?'F':keys[5].toUpperCase()+'  Carry',right-(small?140:176),by,small?46:81)
-    btn('rotate',small?'R ↻':keys[6].toUpperCase()+'  Turn',right-(small?196:264),by,small?51:82)
+    btn('grab',small?keys[5].toUpperCase():keys[5].toUpperCase()+'  Carry',right-(small?140:176),by,small?46:81)
+    btn('rotate',small?keys[6].toUpperCase()+' ↻':keys[6].toUpperCase()+'  Turn',right-(small?196:264),by,small?51:82)
     if(phone)btn('bag','Kit',pad,by,49)
-    else if(!low)txt('WASD   Move     /     Drag   Orbit     /     M   Survey     /     H   Hint',pad,h-pad-20,13,pale,'left',w-334)
+    else if(!low)txt(keys.slice(0,4).join('').toUpperCase()+'   Move     /     Drag   Orbit     /     M   Survey     /     H   Hint',pad,h-pad-20,13,pale,'left',w-334)
     if(small)btn('jump','↑',phone?pad+54:pad,by,44)
    }
    if(m.ttl>0)msg(m.note,by-(small?37:43),sun)

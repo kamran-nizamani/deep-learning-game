@@ -64,7 +64,7 @@ function launch(context:WebGL2RenderingContext){
   live.textContent=m.event&&m.playing?m.event.line:m.note+' '+m.objective
  }
  function persist(){
-  if(!started)return
+  if(!started){try{localStorage.setItem(saveKey,JSON.stringify(prefs))}catch{};return}
   if(!m.playing){prefs.rooms[id]=m.save();m.dirty=false}
   try{localStorage.setItem(saveKey,JSON.stringify(prefs))}catch{live.textContent='Storage unavailable • keep this tab open.'}
  }
@@ -133,6 +133,10 @@ function launch(context:WebGL2RenderingContext){
     button(s.name+' '+(part?part.name+' '+face(part):face(s)),()=>{wake();stage.view=0;m.focus=s.id;m.seek(s.id,'look')})
    }
    if(m.last){el('h2','Last signal');for(const e of m.last.events)text(e.line)}
+   if(m.room.data.log?.length){
+    el('h2','Training log')
+    for(const line of m.room.data.log)text(line)
+   }
   }else if(which==='help'){
    text('WASD or arrows move. Drag the floor to orbit. Wheel or pinch zooms. Click or tap to approach and use. Drag a loose module to a socket. Right click inspects. Tap empty floor to travel.')
    text('F lifts or releases. R turns a striped component or dial. E interacts. Space jumps. M shows the deck. G cycles the inspection camera. H gives a hint. Tab opens your kit. Escape pauses.')
@@ -239,7 +243,7 @@ function launch(context:WebGL2RenderingContext){
   }
   if(m.next){
    m.next=false;persist()
-   if(id===missions.length-1){sound('win');page('final');return}
+   if(id===missions.length-1){hud.dataset.waypoint='';hud.dataset.scene='complete';sound('win');page('final');return}
    enter(id+1)
   }
   fade=Math.max(0,fade-dt*2.6)
@@ -248,7 +252,7 @@ function launch(context:WebGL2RenderingContext){
   ui.draw(m,stage,id,missions.length,title,started,fade,prefs.keys,prefs.big,stick,award)
   if(!title)audio.drive(Math.hypot(m.p.vx,m.p.vz),prefs.music,prefs.fx)
   saveTimer+=dt
-  if(!title&&(m.dirty||saveTimer>2)){persist();saveTimer=0}
+  if(!title&&!m.playing&&(m.dirty||saveTimer>2)){persist();saveTimer=0}
   const status={scene:title?'title':m.playing?'trace':m.won?'clear':'walk',deck:id,hand:m.hand,
    near:m.near?.id??'',frame:m.frame,hold:m.held,waypoint:m.target?.id??'',mounted:m.room.items.filter(v=>v.mount).length}
   for(const [k,v] of Object.entries(status))if(hud.dataset[k]!==String(v))hud.dataset[k]=String(v)

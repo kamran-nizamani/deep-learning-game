@@ -5,7 +5,7 @@ permissions:
 jobs:
   campaign:
     runs-on: ubuntu-24.04
-    timeout-minutes: 14
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -28,3 +28,4 @@ jobs:
           node tests/reef.cjs
           node tests/forge.cjs
           node tests/relay.cjs
+          node tests/world.cjs

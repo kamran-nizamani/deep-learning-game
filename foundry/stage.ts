@@ -60,7 +60,8 @@ function dock(kit,r:Room,c:string,seed:number){
  put('block',abyss,0,-.51,0,22,.76,21)
  for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++){
   const x=i*2,z=j*2,y=r.height(x,z)
-  put('block',(i+j)%2?'#182a46':'#142640',x,y-.18,z,1.976,.34,1.976)
+  const surface=r.data.track?new T.Color('#125270').lerp(new T.Color('#cc5b38'),y/2.4):new T.Color((i+j)%2?'#182a46':'#142640').lerp(new T.Color(c),.035)
+  put('block','#'+surface.getHexString(),x,(y-.38)/2,z,1.976,.36+y,1.976)
   put('block','#2d4861',x-.73,y,z-.88,.33,.014,.047)
   if(i%3===0&&j%2===0)for(let a=0;a<4;a++)put('block',abyss,x+.47+a*.1,y,z+.53,.057,.016,.45)
  }
@@ -98,6 +99,25 @@ function dock(kit,r:Room,c:string,seed:number){
  put('block',slate,0,5.29,-10,4.87,.54,1.6)
  put('block',glow(c),0,5,-9.36,4.3,.06,.24)
  for(let i=-1;i<=1;i++)for(const s of [-1,1])put('block',glow(c),s*.29,.024,8.6+i*.56,.7,.036,.1,0,-s*.48)
+
+ for(const side of [-1,1]){
+  if(r.zone==='Optics array'){
+   for(let i=0;i<15;i++)for(let j=0;j<5;j++)put('block',glow((i+j+seed)%4===0?hot:c),side*14,1+j*1.2,i*1.4-10,.23,.86,1)
+  }else if(r.zone==='Gradient range'){
+   for(let j=0;j<20;j++)put('rock',j%2?'#74344b':'#57417d',side*(11+rand()*11),-1,j*1.6-17,2,3+rand()*10,2,0,rand(),.35)
+  }else if(r.zone==='Training works'||r.zone==='Data intake'){
+   for(let j=0;j<3;j++){
+    put('block',metal,side*8.91,.24+j*.42,0,.31,.35,18)
+    put('block',glow(j?c:hot),side*8.7,.34+j*.42,0,.14,.085,18)
+   }
+  }else if(r.zone==='Memory bank'||r.zone==='Attention city'){
+   for(let j=0;j<7;j++){
+    const z=-9+j*3
+    put('drum',slate,side*11.5,2,z,1,4,1)
+    for(let k=0;k<6;k++)put('hoop',glow(k%3?c:ice),side*11.5,.8+k*.51,z,1.02,1.02,1.02,flat)
+   }
+  }
+ }
  layer.commit()
 }
 function engineer(batch,p,t,y,still){
@@ -130,6 +150,7 @@ function engineer(batch,p,t,y,still){
 export class Stage{
  scene=new T.Scene(); camera=new T.PerspectiveCamera(57,1,.1,220)
  kit;batch;shader;cloud;dust;focus=vec();yaw=0;pitch=.48;zoom=1;view=0;ready=false
+ head=vec(-4,.75,0)
  c:string; bursts:{p:any,t:number,hue:string}[]=[]
  constructor(r:Room,i:number){
   this.kit=new Assets(this.scene);this.batch=this.kit.batch(500)
@@ -251,6 +272,79 @@ export class Stage{
    if(m.near===s||m.target?.id===s.id||live){
     const a=rad+.24+.06*Math.sin(t*6)
     add('hoop','!#fcffdc',x,y+.06,z,a,a,a,flat)
+   }
+  }
+
+  const data=r.data
+  if(data.track){
+   const line=data.track as number[][]
+   const pt=([a,d]:number[])=>{
+    const x=clamp(a*6,-9.5,9.5),z=clamp(d*7,-8,8)
+    return vec(x,r.height(x,z)+.57,z)
+   }
+   const n=m.playing?Math.min(m.frame+1,line.length-1):line.length-1
+   for(let i=1;i<=n;i++){
+    const a=pt(line[i-1]),v=pt(line[i])
+    if(m.playing&&i===n)v.lerp(a,1-m.phase)
+    b.beam(glow(hot),a,v,.062)
+    add('rock',glow(i===n?leaf:hot),v.x,v.y,v.z,.24,.24,.24)
+   }
+  }
+  if(data.image){
+   const image:number[][]=data.image,span=data.span,L=image.length
+   for(let y=0;y<L;y++)for(let j=0;j<L;j++){
+    const color=new T.Color('#162742').lerp(new T.Color('#c0faff'),image[y][j]/(L===5?3:9))
+    add('block',glow('#'+color.getHexString()),-4+(j-(L-1)/2)*2,.05,(y-(L-1)/2)*2,1.94,.09,1.94)
+   }
+   const point=r.get('t'+Math.max(0,data.head))
+   this.head.lerp(vec(point.x,.91+.07*Math.sin(t*4),point.z),still?1:Math.min(1,dt*7))
+   const {x,y,z}=this.head
+   for(const k of [-1,1]){
+    add('block',glow(hot),x+k*span,y,z,.11,.13,2*span)
+    add('block',glow(hot),x,y,z+k*span,2*span,.13,.11)
+   }
+   for(let j=0;j<span;j++)for(let d=0;d<span;d++){
+    const light=span===2?ice:j===0?rose:j===1?'#758aa1':leaf
+    add('drum',glow(light),x+j*2-(span-1),y,z+d*2-(span-1),.14,.17,.14)
+   }
+   if(m.playing&&m.frame<span)add('block','!#fff4c2',x,y+.13,z+m.frame*2-span+1,span*2,.055,.12)
+   for(let j=0;j<4;j++){
+    const q=r.get('f'+j),v=data.features[j]
+    if(v!==null){
+     const h=Math.abs(v)*.14+.07
+     add('block',glow(v<0?rose:leaf),q.x+1.08,h/2,q.z,.37,h,.37)
+    }
+   }
+  }
+  if(data.layers){
+   const layers:number[]=data.layers
+   let previous:any[]=[]
+   for(let j=0;j<layers.length;j++){
+    const pts=Array.from({length:layers[j]},(_,k)=>vec(-6+12*j/(layers.length-1),1.45+k*.83,-6.9))
+    for(const v of pts){
+     add('rock',glow(j%2?hot:c),v.x,v.y,v.z,.24,.24,.24)
+     for(const w of previous)b.beam(glow(j%2?iris:ice),w,v,.025)
+    }
+    previous=pts
+   }
+  }
+  if(data.curve){
+   const values=data.curve as number[]
+   values.slice(-16).forEach((v,j)=>{
+    const h=.1+Math.min(4,v*3.7)
+    add('block',glow(v>values[Math.max(0,values.length-16)+j-1]?rose:leaf),-6+j*.78,h/2,-7.7,.55,h,.43)
+   })
+  }
+  if(r.zone==='Data intake'||r.zone==='Training works'){
+   for(const side of [-1,1])for(let i=0;i<6;i++)
+    add('block',i%2?hot:c,side*8.91,1.65,((i*3+t*2)%18)-9,.72,.62,.76)
+  }
+  if(r.zone==='Inference hall'||r.zone==='Attention city'){
+   for(const side of [-1,1])for(let i=0;i<6;i++){
+    const a=i*pi/3+t*.22
+    const q=vec(side*8,2.2+Math.sin(a)*1.4,Math.cos(a)*4)
+    add('rock',glow(i%2?iris:c),q.x,q.y,q.z,.17,.17,.17)
+    b.beam(metal,vec(side*9,2.2,0),q,.045)
    }
   }
   const ground=r.height(p.x,p.z)

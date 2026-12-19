@@ -10,7 +10,7 @@ const routes=require('./routes.json')
  for(const phone of [false,true]){
   const log=[]
   const width=phone?390:1080,height=phone?844:720
-  const p=await b.newPage({viewport:{width,height},hasTouch:phone,reducedMotion:phone?'reduce':'no-preference'})
+  const p=await b.newPage({viewport:{width,height},deviceScaleFactor:process.env.CI?0.65:1,hasTouch:phone,reducedMotion:phone?'reduce':'no-preference'})
   p.on('pageerror',e=>{console.error(e.message);errors.push(e.message)})
   p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(0,160))})
   await p.addInitScript(()=>{
@@ -113,14 +113,25 @@ const routes=require('./routes.json')
   assert.equal((await finish()).scene,'clear')
   await tick(1000);await shot('Win')
   console.log('First light',phone?'touch':'mouse',JSON.stringify(await status()))
+  if(process.env.CI){
+   await click('menu')
+   for(const name of ['Settings','Signal speed  ×1','Signal speed  ×2','Back','Resume'])
+    await p.getByRole('button',{name,exact:true}).click({force:true})
+   await tick(50)
+  }
   for(let j=1;j<routes.length;j++){
    await click('exit');await settle();await tick(850)
    assert.equal((await status()).deck,String(j))
    await click('map');await tick(1100)
-   if([4,8,10,13,19,21,24,27,29,30].includes(j))await shot('Before'+j)
+   await shot('Before'+j)
    for(const word of routes[j].split(' ')){
     if(word==='R'){await click('rotate');await tick()}
     else await move(word)
+    const s=await status()
+    if(s.scene==='trace'&&['core','t2','draw','o'].includes(word)){
+     await tick(115)
+     if((await status()).scene==='trace')await shot('Active'+j)
+    }
     await finish()
    }
    const state=await status()
@@ -129,6 +140,10 @@ const routes=require('./routes.json')
    await tick(840);await shot('After'+j)
    console.log('Clear',phone?'touch':'mouse',j+1)
   }
+  await click('exit');await tick(2800)
+  assert.ok(await p.locator('#menu').isVisible())
+  assert.match(await p.locator('#menu').innerText(),/Foundry online/)
+  await shot('End')
   if(process.env.CAPTURE)fs.writeFileSync(process.env.CAPTURE+'/'+(phone?'touch':'mouse')+'-inputs.json',JSON.stringify(log))
   await p.close()
  }

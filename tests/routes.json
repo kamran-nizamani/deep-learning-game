@@ -21,5 +21,15 @@
   "t0 t1 t2 t3 f2 out core",
   "rim pad stride filter core",
   "mode t0 t1 t2 t3 core",
-  "p0 s0 p1 s1 p2 s2 core"
+  "p0 s0 p1 s1 p2 s2 core",
+  "red sky sky falls core",
+  "state p0 core p0 p1 core p1 p2 core",
+  "freeze gates core",
+  "f i g o core",
+  "keep left write right core",
+  "a b c next a d core",
+  "stream batch rate core",
+  "query q keys k value v queryMeter core",
+  "data input neuron hidden output classifier eta core core",
+  "temp draw draw draw core"
 ]
