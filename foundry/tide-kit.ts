@@ -48,7 +48,7 @@ function texture(kind:string){
  return finish(c)
 }
 function reflection(){
- const sides=[]
+ const sides:HTMLCanvasElement[]=[]
  for(let i=0;i<6;i++){
   const c=canvas(128),gradient=c.createLinearGradient(0,0,0,128)
   for(const [k,v] of [[0,'#334a56'],[.36,'#a1babc'],[.51,'#223136'],[.57,'#0c1113'],[1,'#634024']] as const)gradient.addColorStop(k,v)

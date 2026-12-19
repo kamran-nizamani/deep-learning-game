@@ -10,7 +10,8 @@ export function orchestra(a:BaseAudioContext){
   return b
  }
  const sea=weather(320,.46,'lowpass'),rain=weather(3800,.019,'highpass')
- const lfo=a.createOscillator(),depth=gain(sea.gain,.15)
+ const lfo=a.createOscillator(),depth=a.createGain()
+ depth.gain.value=.15;depth.connect(sea.gain)
  lfo.frequency.value=.126;lfo.connect(depth);lfo.start()
  function note(out:AudioNode,t:number,hz:number,end:number,d:number,v:number,type:OscillatorType='sine',attack=.004){
   const o=a.createOscillator(),b=gain(out,0)

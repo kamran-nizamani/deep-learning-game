@@ -128,13 +128,16 @@ export class Machine{
   cyl(this.crank,rim,0,.304,.378,.064,.046,true)
   batch(this.crank)
   this.tick=glow(this.crank,0,.304,.417,.26,0xff9d41)
-  cyl(g,brass,.61,2.6,.53,.209,.082,true)
-  cyl(g,iron,.61,2.6,.53,.16,.131,true,12)
-  rod(g,hemp,V(.405,1.44,.53),V(.405,2.6,.53),.014)
-  this.weight=bob(scene,.82,.32,.53)
-  this.cable=cyl(scene,hemp,.82,1.6,.53,.015,1)
+  cyl(g,brass,.83,2.6,.53,.209,.082,true)
+  cyl(g,iron,.83,2.6,.53,.16,.131,true,12)
+  box(g,iron,.83,1.64,.42,.087,2.55,.092)
+  box(g,brass,.68,2.6,.42,.39,.08,.1)
+  for(let i=0;i<10;i++)box(g,brass,.906,.62+i*.18,.435,i%3?.08:.145,.025,.035)
+  rod(g,hemp,V(.625,1.44,.53),V(.625,2.6,.53),.014)
+  this.weight=bob(scene,1.04,.62,.53)
+  this.cable=cyl(scene,hemp,1.04,1.6,.53,.015,1)
   this.cable.visible=false
-  for(let i=0;i<12;i++)this.rope.push(cyl(scene,i%3?hemp:brass,.82,1.2,.53,.017,1,false,8))
+  for(let i=0;i<12;i++)this.rope.push(cyl(scene,i%3?hemp:brass,1.04,1.2,.53,.017,1,false,8))
   this.low=group(scene,.355,1.28,.95)
   for(let i=0;i<10;i++)ring(this.low,hemp,0,0,-.012*i,.161,.013)
   // Reference regulator swings through a complete cycle every four seconds.
@@ -209,10 +212,10 @@ export class Machine{
   this.drive.rotation.z=-c.drive*tau+tau/24-rattle
   this.crank.rotation.z=-c.turns*tau-.83
   this.low.rotation.z=c.drive*tau
-  const h=.32+c.charge*.045
+  const h=.62+c.charge*.042
   this.weight.position.y=h
   this.cable.position.y=(2.6+h)/2;this.cable.scale.y=2.6-h
-  const ropeAt=(u:number)=>V(.82+(1-clamp(c.charge,0,1))*.139*Math.sin(u*Math.PI),h+.17+(2.43-h)*u,.53)
+  const ropeAt=(u:number)=>V(1.04+(1-clamp(c.charge,0,1))*.139*Math.sin(u*Math.PI),h+.17+(2.43-h)*u,.53)
   this.rope.forEach((m,j)=>{
    const a=ropeAt(j/12),b=ropeAt((j+1)/12)
    m.position.lerpVectors(a,b,.5);m.scale.y=a.distanceTo(b)+.005

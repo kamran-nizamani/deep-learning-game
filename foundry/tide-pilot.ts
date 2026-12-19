@@ -79,6 +79,7 @@ export class Keeper{
     const len=Math.max(1,Math.hypot(forward,right))
     dx=(right*Math.cos(this.yaw)-forward*Math.sin(this.yaw))*v/len
     dz=(-forward*Math.cos(this.yaw)-right*Math.sin(this.yaw))*v/len
+    if(this.bench&&this.x<.92&&this.z>=3.28&&this.z+dz<3.28)dz=3.28-this.z
    }else if(this.path.length){
     const a=this.path[0],len=Math.hypot(a.x-this.x,a.z-this.z)
     if(len<.075){
@@ -111,6 +112,6 @@ export class Keeper{
   const previous=this.stride
   this.stride+=distance*(this.stairs?1.98:1.42)
   if(Math.floor(this.stride)>Math.floor(previous))c.cue('step')
-  c.step(dt,this.outside)
+  c.step(dt,this.outside&&this.z< -6.6)
  }
 }

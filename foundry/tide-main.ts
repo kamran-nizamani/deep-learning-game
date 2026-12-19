@@ -102,9 +102,10 @@ function launch(context:WebGL2RenderingContext){
   return 'crank'
  }
  function use(){
-  let id=pick(innerWidth/2,innerHeight/2)
-  if(!id||id==='shaft'||id==='case'||p.outside||p.bench&&Math.abs(p.yaw)<.19)id=expected()
-  p.use(id)
+  const id=pick(innerWidth/2,innerHeight/2)
+  if(p.outside)p.use('return')
+  else if(id)p.use(id)
+  else if(!p.bench)p.use('return')
  }
  function controls(){
   recall();sound.ac?.suspend().catch(()=>{})
@@ -112,7 +113,7 @@ function launch(context:WebGL2RenderingContext){
   const add=(tag:string,s:string)=>{const n=document.createElement(tag);n.textContent=s;menu.append(n);return n}
   const button=(name:string,fn:()=>void)=>add('button',name).onclick=fn
   add('h1','Tidewright')
-  add('p','WASD moves. Drag to look or use the arrow keys. E handles the next part at the bench. Hold Space to wind. Tap the stairs, the brasswork or the open arch to approach. Tap the lower edge of the balcony to return.')
+  add('p','WASD moves. Drag to look or use the arrow keys. E handles the part at the center of your view. Hold Space to wind. Tap the stairs, the brasswork or the open arch to approach. Tap the lower edge of the balcony to return.')
   add('p','Match two flash intervals to the four-second bell. Listen from the balcony. H hides all prompts. Hold two fingers on the screen or press Escape for this menu.')
   button('Back to the tower',resume)
   function toggle(title:string,v:boolean,fn:()=>void){button(title+'   ·   '+(v?'on':'off'),()=>{fn();controls()})}
@@ -182,12 +183,12 @@ function launch(context:WebGL2RenderingContext){
   pause.hidden=off
   const e=touch?'Tap':'E  ·'
   const s=off?'':c.time<until?short:p.path.length||p.climbing?'':p.stairs?(touch?'Tap the stairs to climb':'W  ·  Climb toward the clack     /     H  ·  Hide hints'):
-   p.outside?(c.wrong?'Double flashes. Return to the gears.':!c.running?'The weight has run down.':c.watch.ready?'':'Listen for the answering lantern.')+(touch?'   Tap low to return.':'   R  ·  Return'):
+   p.outside?(c.wrong?'The beam outruns the bell.':!c.running?'The weight has run down.':c.watch.ready?'':'Listen for the answering lantern.')+(touch?'   Tap low to return.':'   R  ·  Return'):
    !p.bench?(c.running?'Follow the light through the arch':'Follow the sound back to the brasswork'):
    c.running&&!c.wrong?(touch?'Tap the open arch to step outside':'Q  ·  Step onto the balcony'):
    c.wrong&&c.shaft===12&&!c.open?e+' open the brass case. The beam is too fast.':
    ({case:e+' open the brass case',shaft:c.shaft?e+' pull the chipped wheel':e+' seat the wheel on the shaft',
-   spare:e+' take the large wheel on the left',crank:touch?'Tap or hold the red handle to wind':'Space  ·  Wind the red handle',walk:'',return:'',stairs:''})[expected()]
+   spare:touch?'Tap the large wheel on the left':'Click the large wheel on the left',crank:touch?'Tap or hold the red handle to wind':'Space  ·  Wind the red handle',walk:'',return:'',stairs:''})[expected()]
   if(hint.textContent!==s)hint.textContent=s
  }
  function draw(dt:number){

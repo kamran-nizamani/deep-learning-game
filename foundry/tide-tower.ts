@@ -29,14 +29,18 @@ export function tower(scene){
   const y=-.23-j*.43
   for(let i=0;i<28;i++){
    const a=tau*(i+j%2*.5)/28
-   if(Math.abs(a-3.52)<.224&&j>=5&&j<=8)continue
+   if(Math.abs(a-3.815)<.225&&j>=3&&j<=6)continue
    const v=stair(a,3.58)
    box(base,stone[Math.floor(rand()*4)],v.x,y,v.z,.48,.424,.808,-a)
   }
  }
  // Recessed, riveted porthole and a storm-lit, curved handrail.
- const port=group(base,...stair(3.52,3.275).setY(-3.015).toArray() as [number,number,number])
- port.rotation.y=Math.PI/2-3.52
+ const port=group(base,...stair(3.815,3.175).setY(-2.165).toArray() as [number,number,number])
+ port.rotation.y=Math.PI/2-3.815
+ const plate=new T.Shape()
+ plate.moveTo(-1.24,-.9);plate.lineTo(-1.24,.9);plate.lineTo(1.24,.9);plate.lineTo(1.24,-.9);plate.closePath()
+ const hole=new T.Path();hole.absarc(0,0,.615,0,tau,false);plate.holes.push(hole)
+ port.add(new T.Mesh(new T.ShapeGeometry(plate,36),new T.MeshPhongMaterial({color:0x263333,side:T.DoubleSide})))
  ring(port,iron,0,0,0,.76,.15)
  ring(port,brass,0,0,.11,.664,.055)
  ring(port,green,0,0,.068,.599,.034)

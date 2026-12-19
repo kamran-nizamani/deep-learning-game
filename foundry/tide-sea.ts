@@ -66,8 +66,8 @@ export class Sea{
  constructor(scene){
   const shader=(fragmentShader,extra={})=>new T.ShaderMaterial({uniforms:this.u,vertexShader:vert,fragmentShader,...extra})
   const skybox=mesh(scene,new T.SphereGeometry(192,40,24),shader(sky,{side:T.BackSide,depthWrite:false}))
-  skybox.renderOrder=-2
-  const sea=mesh(scene,new T.PlaneGeometry(360,360),shader(water),0,-10.5,0);sea.rotation.x=-Math.PI/2
+  skybox.renderOrder=10
+  const sea=mesh(scene,new T.PlaneGeometry(360,360),shader(water),0,-10.5,0);sea.rotation.x=-Math.PI/2;sea.renderOrder=5
   this.shaft=group(scene,-1,3.05,0)
   const cone=new T.CylinderGeometry(.24,6.7,84,32,1,true)
   cone.translate(0,-42,0);cone.rotateX(Math.PI/2)
