@@ -17,6 +17,16 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium firefox webkit
+      - name: Verify the live lighthouse on desktop and touch
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: TIDE_URL=https://deep-learning-game.vercel.app/ CAPTURE="$RUNNER_TEMP" node tests/tide.cjs
+      - name: Save live browser screenshots
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && !cancelled()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: ${{ runner.temp }}/tw*.png
+          retention-days: 7
       - name: Play the built campaign
         run: |
           node scripts/serve.js dist &

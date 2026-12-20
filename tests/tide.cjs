@@ -28,10 +28,17 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
    assert.equal(await p.locator('#hint').innerText(),'')
    if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+n+'.png'})
   }
-  const entry=phone&&!process.env.TIDE_URL?new URL('/tidewright.html',url).href:url
-  await p.goto(entry+'#clean')
+  const entry=phone&&new URL(url).pathname==='/'?new URL('/tidewright.html',url).href:url
+  await p.goto(entry)
   assert.match(await p.title(),/Tidewright/)
   let s=await tick(.3)
+  const title=await p.locator('#hint').evaluate(el=>getComputedStyle(el,'::before').content)
+  assert.match(title,/Tidewright/)
+  assert.ok(await p.locator('#hint').isVisible())
+  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+  console.log('Opened',entry,'at',p.url(),width,height,title)
+  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+'Entry.png'})
+  await p.keyboard.press('h');await tick(.13)
   assert.equal(s.zone,'spiral',JSON.stringify(errors))
   await shot('First')
   if(phone)s=await click(225,476,5.5)
@@ -72,7 +79,10 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
   assert.equal(s.lit,'true')
   s=await travel();await shot('Sea')
   assert.equal(s.zone,'balcony')
-  s=await tick(6.8);await shot('Reply')
+  // Look away before the signal. The keeper should turn to see the reply.
+  await p.keyboard.down('ArrowDown');await p.keyboard.down('ArrowLeft')
+  await tick(1.4);await p.keyboard.up('ArrowDown');await p.keyboard.up('ArrowLeft')
+  s=await tick(5.4);await shot('Reply')
   assert.equal(s.reply,'true')
   assert.equal(s.gaps,'4.00,4.00')
   console.log('Answered',phone,s.gaps)
@@ -81,6 +91,16 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
   await p.keyboard.press('Escape')
   assert.ok(await p.getByRole('button',{name:/Look toward the harbor/}).isVisible())
   assert.equal(await p.getByRole('link',{name:'Play Neural Foundry'}).getAttribute('href'),'./index.html')
+  await p.getByRole('button',{name:/Look toward the harbor/}).press('Enter')
+  assert.equal(await p.locator('dialog').isVisible(),false)
+  await tick(1.2)
+  if(!phone){
+   await p.keyboard.press('Escape')
+   await p.getByRole('link',{name:'Play Neural Foundry'}).press('Enter')
+   await p.waitForURL('**/index.html')
+   assert.match(await p.title(),/Neural Foundry/)
+   console.log('Campaign link opened',p.url())
+  }
   assert.deepEqual(errors,[])
   await p.close()
  }
