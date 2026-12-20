@@ -6,7 +6,9 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
  try{
  for(const phone of [false,true]){
   const width=phone?390:1152,height=phone?844:720
-  const p=await b.newPage({viewport:{width,height},hasTouch:phone,deviceScaleFactor:1})
+  const p=await b.newPage({viewport:{width,height},hasTouch:phone,deviceScaleFactor:process.env.CI ? .5 : 1})
+  // Software WebGL on CI can take several seconds to drain a batch of frames.
+  p.setDefaultTimeout(90000)
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
@@ -14,18 +16,24 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
    const q=[];let time=1
    window.requestAnimationFrame=f=>q.push(f)
    window.advance=s=>{
-    for(let i=0;i<s;i+=.12){time+=120;q.splice(0).forEach(f=>f(time))}
+    for(let i=0;i<s;i++){time+=120;q.splice(0).forEach(f=>f(time))}
     return {...document.querySelector('canvas').dataset}
    }
   })
-  const tick=s=>p.evaluate(s=>window.advance(s),s)
+  const tick=async seconds=>{
+   // Yield between short bursts so software rendering can keep up with input.
+   let state
+   for(let frames=Math.ceil(seconds/.12);frames>0;frames-=6)
+    state=await p.evaluate(n=>window.advance(n),Math.min(frames,6))
+   return state
+  }
   const click=async(x,y,t=.69)=>{
    if(phone)await p.touchscreen.tap(x,y)
    else await p.mouse.click(x,y)
    return tick(t)
   }
   const shot=async n=>{
-   assert.equal(await p.locator('#hint').innerText(),'')
+   assert.equal(await p.evaluate(()=>document.querySelector('#hint').innerText),'')
    if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+n+'.png'})
   }
   const entry=phone&&new URL(url).pathname==='/'?new URL('/tidewright.html',url).href:url
