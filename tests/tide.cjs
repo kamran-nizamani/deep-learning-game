@@ -1,0 +1,81 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+const url=process.env.TIDE_URL||'http://127.0.0.1:4234/tidewright.html'
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader']})
+ try{
+ for(const phone of [false,true]){
+  const width=phone?390:1152,height=phone?844:720
+  const p=await b.newPage({viewport:{width,height},hasTouch:phone,deviceScaleFactor:1})
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  await p.addInitScript(()=>{
+   const q=[];let time=1
+   window.requestAnimationFrame=f=>q.push(f)
+   window.advance=s=>{
+    for(let i=0;i<s;i+=.12){time+=120;q.splice(0).forEach(f=>f(time))}
+    return {...document.querySelector('canvas').dataset}
+   }
+  })
+  const tick=s=>p.evaluate(s=>window.advance(s),s)
+  const click=async(x,y,t=.69)=>{
+   if(phone)await p.touchscreen.tap(x,y)
+   else await p.mouse.click(x,y)
+   return tick(t)
+  }
+  const shot=async n=>{
+   assert.equal(await p.locator('#hint').innerText(),'')
+   if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+n+'.png'})
+  }
+  await p.goto(url+'#clean')
+  let s=await tick(.3)
+  assert.equal(s.zone,'spiral',JSON.stringify(errors))
+  await shot('First')
+  if(phone)s=await click(225,476,5.5)
+  else{
+   await p.keyboard.down('w');await tick(4.16);await p.keyboard.up('w')
+   s=await tick(1.1)
+  }
+  await shot('Bench')
+  assert.equal(s.zone,'bench')
+  const crank=()=>phone?click(346,461,1.65):click(962,419,1.65)
+  const travel=()=>phone?click(309,231,5.6):click(1055,242,5.6)
+  s=await crank();console.log('Wound',phone,s)
+  assert.equal(s.lit,'true')
+  s=await travel();await shot('Fast')
+  assert.equal(s.zone,'balcony')
+  s=await tick(4)
+  assert.equal(s.reply,'false')
+  assert.ok(Number(s.gaps.split(',')[0])<3&&s.gaps)
+  console.log('Too fast',phone,s.gaps)
+  if(phone)s=await click(183,742,6.45)
+  else {await p.keyboard.press('r');s=await tick(6.45)}
+  await shot('Return')
+  assert.equal(s.zone,'bench')
+  const center=()=>phone?click(185,446):click(537,477)
+  s=await center()
+  await shot('Open')
+  assert.equal(s.lid,'true')
+  s=await center();assert.equal(s.hand,'12')
+  await shot('Removed')
+  s=await crank();assert.equal(s.lit,'false')
+  s=phone?await click(40,444):await click(204,418)
+  await shot('Held')
+  assert.equal(s.hand,'24')
+  s=phone?await click(193,438):await click(571,399)
+  assert.equal(s.shaft,'24')
+  s=await crank()
+  await shot('Wind')
+  assert.equal(s.lit,'true')
+  s=await travel();await shot('Sea')
+  assert.equal(s.zone,'balcony')
+  s=await tick(6.8);await shot('Reply')
+  assert.equal(s.reply,'true')
+  assert.equal(s.gaps,'4.00,4.00')
+  console.log('Answered',phone,s.gaps)
+  assert.deepEqual(errors,[])
+  await p.close()
+ }
+ }finally{await b.close()}
+})()
