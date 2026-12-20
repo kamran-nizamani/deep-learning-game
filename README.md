@@ -22,8 +22,8 @@ The exercises use small original examples. Coverage follows the supplied 33 topi
 
 ## Credits
 
-[Kamran Khan](https://kamrandev.me) · [GitHub](https://github.com/kamran-nizamani) · primary developer
+[Kamran Khan](https://kamrandev.me) · [GitHub](https://github.com/kamran-nizamani)
 
-[Amar Jaleel](https://amarjaleel.me) · [GitHub](https://github.com/amarjaleelbanbhan) · co-creator, project brief and curriculum collaboration
+[Amar Jaleel](https://amarjaleel.me) · [GitHub](https://github.com/amarjaleelbanbhan)
 
 No university endorsement is implied. No open-source license has been selected by the owners. See the asset record in the engineering notes.
