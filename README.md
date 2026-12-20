@@ -1,5 +1,13 @@
 # Neural Foundry • Signal Isles
 
+**[Play Tidewright — Live](https://deep-learning-game.vercel.app/tidewright.html)**
+
+Climb the lighthouse stairs, follow the uneven clack and replace the damaged gear. Wind the counterweight, then step onto the balcony to watch for a reply from the harbor.
+
+Click or tap the parts directly. On desktop, use WASD to move, Space to wind and H to hide hints. On mobile, tap to walk and interact.
+
+## Neural Foundry campaign
+
 [Enter the station](https://deep-learning-game.vercel.app/) · [Engineering and curriculum](docs/foundry.md) · [Design research](docs/foundry-decisions.md)
 
 Restore a silent computational station. Move an engineer across 33 connected decks. Carry two inputs to a broken neuron, install signed weights, add bias and connect the output chamber. Ignite it, inspect each signal and correct the machine. A working output opens transit to the next deck.
