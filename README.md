@@ -14,7 +14,7 @@ The star or H opens the journal. Escape pauses. Saved parts survive a reload. An
 
 ## Build and verification
 
-Node 24 and npm are required. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Serve with `node scripts/serve.js dist`. Only dist is public. WebGL 2 is required.
+Node 24 and npm are required. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Serve with `node scripts/serve.js dist`. Only dist is public. WebGL 2 renders the full 3D world. Without it a painted Canvas renderer projects the same camera, machine and voyage.
 
 For the separate browser harness install Playwright as described in [CI](.github/workflows/game.yml). With the server running, use `node tests/coast-routes.cjs`, `node tests/tide-touch.cjs` and `npm run browser`. CAPTURE chooses a screenshot directory. VIDEO records a continuous desktop run with Playwright’s video runtime. [Design, test scope and limitations](docs/tidewright.md).
 

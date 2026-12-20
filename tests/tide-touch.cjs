@@ -2,7 +2,10 @@ const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 const { TIDE_URL, CHROME_PATH, CAPTURE } = process.env;
 (async () => {
-  const b = await chromium.launch({ executablePath: CHROME_PATH, args: ["--enable-unsafe-swiftshader"] });
+  const b = await chromium.launch({
+    executablePath: CHROME_PATH,
+    args: process.env.PAINTED ? ["--disable-webgl"] : ["--enable-unsafe-swiftshader"],
+  });
   const p = await b.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 0.6 });
   const errors = [];
   p.on("pageerror", (e) => errors.push(e.message));

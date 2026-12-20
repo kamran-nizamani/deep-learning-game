@@ -3,7 +3,10 @@ const { buildLesson } = require("../foundry/tide-lessons.ts");
 const assert = require("node:assert/strict");
 const { CAPTURE, CHROME_PATH, TIDE_URL, LAST, VIDEO } = process.env;
 (async () => {
-  const b = await chromium.launch({ executablePath: CHROME_PATH, args: ["--enable-unsafe-swiftshader"] });
+  const b = await chromium.launch({
+    executablePath: CHROME_PATH,
+    args: process.env.PAINTED ? ["--disable-webgl"] : ["--enable-unsafe-swiftshader"],
+  });
   const p = await b.newPage({
     viewport: { width: 1100, height: 700 },
     deviceScaleFactor: Number(process.env.SCALE || 0.65),
@@ -34,6 +37,7 @@ const { CAPTURE, CHROME_PATH, TIDE_URL, LAST, VIDEO } = process.env;
   try {
     await p.goto(TIDE_URL || "http://127.0.0.1:4173");
     await until("h1");
+    if (process.env.PAINTED) assert.equal(await p.getAttribute("#world", "data-graphics"), "painted");
     await wait(500);
     await shot("Title");
     console.log("Title visible by sample (ms)", await p.evaluate(() => Math.round(performance.now())));

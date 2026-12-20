@@ -1,3 +1,4 @@
+import { paint } from "./tide-ink.ts";
 import * as T from "../engine/three.module.min.js";
 import { Clock, tau, clamp, type Part } from "./tide-clock.ts";
 import { V } from "./tide-kit.ts";
@@ -12,8 +13,10 @@ const canvas = el("world") as HTMLCanvasElement,
   hint = el("hint");
 export function launch() {
   const context = canvas.getContext("webgl2", { alpha: false, antialias: true });
-  if (!context) throw Error("WebGL 2 unavailable");
-  const renderer = new T.WebGLRenderer({ canvas, context, alpha: false, antialias: true });
+  const ink = context ? null : canvas.getContext("2d", { alpha: false });
+  const renderer = context ? new T.WebGLRenderer({ canvas, context, alpha: false, antialias: true }) : null;
+  if (!ink && !renderer) throw Error("No graphics context available");
+  canvas.dataset.graphics = ink ? "painted" : "WebGL2";
   const camera = new T.PerspectiveCamera(64, 1, 0.035, 230),
     scene = new T.Scene();
   scene.add(camera);
@@ -94,7 +97,11 @@ export function launch() {
       1.55,
       Math.sqrt((low ? Math.min(pixelBudget, 340000) : pixelBudget) / innerWidth / innerHeight),
     );
-    renderer.setSize(Math.ceil(innerWidth * scale), Math.ceil(innerHeight * scale), false);
+    if (renderer) renderer.setSize(Math.ceil(innerWidth * scale), Math.ceil(innerHeight * scale), false);
+    else {
+      canvas.width = Math.ceil(innerWidth * scale);
+      canvas.height = Math.ceil(innerHeight * scale);
+    }
   }
   resize();
   addEventListener("resize", resize);
@@ -655,7 +662,11 @@ export function launch() {
     if (house.visible) machine.update(c, c.time, p.still);
     fire.intensity = 2.45 + 0.12 * Math.sin(c.time * 7.7);
     if (sound.bus) sound.bus.rain.gain.setTargetAtTime(p.outside ? 0.086 : 0.019, sound.ac!.currentTime, 0.34);
-    renderer.render(scene, camera);
+    if (renderer) renderer.render(scene, camera);
+    else {
+      camera.updateMatrixWorld();
+      paint(ink!, camera, c, p, g.j, !g.started, shore.bench.position);
+    }
     guidance();
     const state = {
       stage: g.j.stage,

@@ -318,7 +318,7 @@ import("./tide-main.ts")
   .catch((e) => {
     console.error(e);
     el("loading").textContent =
-      "The lantern could not start. Check your connection and WebGL 2 support, then reload.";
+      "The lantern could not start. Check your connection and browser graphics support, then reload.";
   });
 addEventListener("blur", () => {
   if (g.started) pause();
