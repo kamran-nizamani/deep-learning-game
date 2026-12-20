@@ -14,9 +14,12 @@
     "allowJs": true,
     "skipLibCheck": true,
     "strict": true,
-    "noImplicitAny": false
+    "noImplicitAny": true,
+    "jsx": "react-jsx"
   },
   "include": [
-    "foundry/*.ts", "ambient.d.ts"
+    "foundry/tide*.ts",
+    "foundry/tide*.tsx",
+    "ambient.d.ts"
   ]
 }

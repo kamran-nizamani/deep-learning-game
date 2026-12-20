@@ -1,14 +1,14 @@
 import * as T from '../engine/three.module.min.js'
-import {V,box,rod,group,cyl,lamp,rand,iron,brass,black,green,rim,hemp,batch,ring,shadow} from './tide-kit.ts'
+import {V,box,rod,group,cyl,lamp,rand,iron,brass,green,hemp,batch,ring,shadow} from './tide-kit.ts'
 import {tau} from './tide-clock.ts'
 export const arc=4.48,rise=1.06
 export const stair=(a:number,r=2.2,h=0)=>V(1.1-r*Math.cos(a),a*rise+h,3.85-r*Math.sin(a))
-export function tower(scene){
+export function tower(scene:any){
  const g=group(scene),base=group(scene)
- const warm=(x,y,z,p,d)=>{const l=new T.PointLight(0xffad5e,p,d,1.5);l.position.set(x,y,z);scene.add(l);return l}
+ const warm=(x:number,y:number,z:number,p:number,d:number)=>{const l=new T.PointLight(0xffad5e,p,d,1.5);l.position.set(x,y,z);scene.add(l);return l}
  const woods=['oak:72412a','oak:825337','oak:67412f','oak:764932']
  const stone=['stone:606469','stone:706e65','stone:66655e','stone:5a6261']
- function plank(x1,x2,z,y=0){
+ function plank(x1:number,x2:number,z:number,y=0){
   const n=Math.ceil((x2-x1)/3.6),step=(x2-x1)/n
   for(let i=0;i<n;i++){
    const x=x1+(i+.5)*step
@@ -116,7 +116,7 @@ export function tower(scene){
  warm(.38,2.69,-3.96,7,6)
  warm(-3.87,2.8,-.28,10,5.8)
  // Balcony rails and the rear stairwell guard.
- function rail(x1,z1,x2,z2,n,h=.92){
+ function rail(x1:number,z1:number,x2:number,z2:number,n:number,h=.92){
   for(let i=0;i<=n;i++){
    const x=x1+(x2-x1)*i/n,z=z1+(z2-z1)*i/n
    cyl(g,iron,x,h*.5,z,.047,h)

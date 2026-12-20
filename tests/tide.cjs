@@ -1,116 +1,186 @@
-const {chromium}=require('playwright')
-const assert=require('node:assert/strict')
-const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
-;(async()=>{
- const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader']})
- try{
- for(const phone of [false,true]){
-  const width=phone?390:1152,height=phone?844:720
-  const p=await b.newPage({viewport:{width,height},hasTouch:phone,deviceScaleFactor:process.env.CI ? .5 : 1})
-  // Software WebGL on CI can take several seconds to drain a batch of frames.
-  p.setDefaultTimeout(90000)
-  const errors=[]
-  p.on('pageerror',e=>errors.push(e.message))
-  p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await p.addInitScript(()=>{
-   const q=[];let time=1
-   window.requestAnimationFrame=f=>q.push(f)
-   window.advance=s=>{
-    for(let i=0;i<s;i++){time+=120;q.splice(0).forEach(f=>f(time))}
-    return {...document.querySelector('canvas').dataset}
-   }
-  })
-  const tick=async seconds=>{
-   // Yield between short bursts so software rendering can keep up with input.
-   let state
-   for(let frames=Math.ceil(seconds/.12);frames>0;frames-=6)
-    state=await p.evaluate(n=>window.advance(n),Math.min(frames,6))
-   return state
+const { chromium } = require("playwright");
+const { buildLesson } = require("../foundry/tide-lessons.ts");
+const assert = require("node:assert/strict");
+const { CAPTURE, CHROME_PATH, TIDE_URL, LAST, VIDEO } = process.env;
+(async () => {
+  const b = await chromium.launch({ executablePath: CHROME_PATH, args: ["--enable-unsafe-swiftshader"] });
+  const p = await b.newPage({
+    viewport: { width: 1100, height: 700 },
+    deviceScaleFactor: Number(process.env.SCALE || 0.65),
+    ...(VIDEO ? { recordVideo: { dir: VIDEO, size: { width: 1100, height: 700 } } } : {}),
+  });
+  const errors = [];
+  p.setDefaultTimeout(90000);
+  p.on("pageerror", (e) => {
+    errors.push(e.message);
+    console.error(e.message);
+  });
+  const shot = async (n) => {
+    if (CAPTURE) await p.screenshot({ path: CAPTURE + "/" + n + ".png" });
+  };
+  const press = (k) => p.keyboard.press(k),
+    tap = (x, y) => p.mouse.click(x, y),
+    wait = (ms) => p.waitForTimeout(ms);
+  const until = (s) => p.waitForSelector(s, { timeout: 105000 });
+  const act = (text) => p.getByText(text, { exact: true }).click();
+  const load = () => p.evaluate(() => JSON.parse(localStorage.getItem("tw.coast.2")));
+  const phase = (s) => until('#bench[data-phase="' + s + '"]');
+  const work = (i, r) => until('#bench[data-phase="work"][data-mission="' + i + '"][data-round="' + r + '"]');
+  const resume = async () => {
+    await p.reload();
+    await until("h1");
+    await act("Continue");
+  };
+  try {
+    await p.goto(TIDE_URL || "http://127.0.0.1:4173");
+    await until("h1");
+    await wait(500);
+    await shot("Title");
+    console.log("Title visible by sample (ms)", await p.evaluate(() => Math.round(performance.now())));
+    console.log(
+      "Title timing",
+      await p.evaluate(async () => {
+        const t = [performance.now()];
+        for (let i = 0; i < 16; i++)
+          t.push(await new Promise((resolve) => requestAnimationFrame(() => resolve(performance.now()))));
+        const gaps = t
+          .slice(1)
+          .map((x, i) => x - t[i])
+          .sort((a, b) => a - b);
+        return {
+          fps: 16000 / (t[16] - t[0]),
+          medianMs: gaps[7],
+          maxMs: gaps[15],
+          heap: performance.memory?.usedJSHeapSize,
+        };
+      }),
+    );
+    await act("New Game");
+    await act("Take the watch");
+    await wait(400);
+    await shot("Stair");
+    await tap(540, 475);
+    await until("[data-zone=bench][data-walking=false]");
+    await wait(600);
+    await shot("Gear");
+    const start = Date.now();
+    await press("e");
+    await until("[data-lid=true]");
+    console.log("Key to lid state ms", Date.now() - start);
+    await wait(1400);
+    await press("e");
+    await until('[data-hand="12"]');
+    await wait(850);
+    await tap(206, 409);
+    await until('[data-hand="24"]');
+    await wait(900);
+    await press("e");
+    await until('[data-shaft="24"]');
+    await wait(800);
+    if (!VIDEO) {
+      await resume();
+      await until('[data-shaft="24"]');
+    }
+    await press("Space");
+    await until("[data-lit=true]");
+    await wait(1400);
+    await press("q");
+    await until("[data-reply=true]");
+    await wait(3800);
+    await shot("Reply");
+    await press("e");
+    await work(1, 0);
+    await shot("Neuron");
+    const seed = (await load()).seed;
+    const last = +(LAST || 33);
+    for (let i = 1; i <= last; i++) {
+      if (i > 1) {
+        await until('#world[data-watch="' + i + '"]');
+        await wait(CAPTURE ? 1250 : 60);
+        await shot("Port" + i);
+        await press("e");
+        await work(i, 0);
+      }
+      for (let r = 0; r < 2; r++) {
+        await work(i, r);
+        const m = buildLesson(i, r, seed);
+        if (!r) await shot("Bench" + i);
+        let state = (await load()).parts;
+        assert.ok(!m.test(state).pass, "initial fault " + i + " " + r);
+        await press("p");
+        await press("Space");
+        await phase("trace");
+        if (i === 1 && !r) {
+          await press("Space");
+          await press(".");
+          await shot("Step");
+          await press("Space");
+          if (!VIDEO) {
+            await resume();
+            await work(1, 0);
+            await press("p");
+            await press("Space");
+          }
+        }
+        await press("End");
+        await phase("retry");
+        if (i === 1) await shot("Fault" + r);
+        for (const [j, target] of m.solution.entries()) {
+          if (j) await press("ArrowRight");
+          const n = m.tools[j].labels.length;
+          for (let move = (target + n - state[j]) % n; move; move--) await press("ArrowUp");
+        }
+        await press("p");
+        if (i === 1) {
+          await press("p");
+          await press("p");
+        }
+        await press("Space");
+        await phase("trace");
+        if (i !== 1 || r) await press("End");
+        await phase("clear");
+        const reading = Number(await p.locator("#bench").getAttribute("data-reading"));
+        assert.equal(reading, m.test(m.solution).value);
+        if (r) await shot("Solved" + i);
+        await press("Space");
+      }
+      const saved = await load();
+      assert.ok(saved.solo.includes(i));
+      console.log(i, mName(i), saved.stage, saved.mission);
+      function mName(i) {
+        return buildLesson(i, 0, seed).title;
+      }
+      if ([10, 19, 23, 29].includes(i)) await resume();
+    }
+    if (last === 33) {
+      await until('[data-stage="final"]');
+      await press("c");
+      await wait(2400);
+      await press("e");
+      await until('[data-stage="restored"]');
+      await wait(6000);
+      await shot("Dawn");
+      await press("e");
+      await until(".credits");
+      await shot("End");
+      await resume();
+      await until('[data-stage="restored"]');
+      assert.ok((await load()).done);
+    }
+    assert.deepEqual(errors, []);
+  } catch (e) {
+    console.error(
+      e.message.slice(0, 420),
+      await p.evaluate(() => [
+        document.body.innerText.slice(0, 160),
+        { ...document.querySelector("#world")?.dataset },
+        { ...document.querySelector("#bench")?.dataset },
+      ]),
+    );
+    await shot("Fail");
+    process.exitCode = 1;
+  } finally {
+    await p.context().close();
+    await b.close();
   }
-  const click=async(x,y,t=.69)=>{
-   if(phone)await p.touchscreen.tap(x,y)
-   else await p.mouse.click(x,y)
-   return tick(t)
-  }
-  const shot=async n=>{
-   assert.equal(await p.evaluate(()=>document.querySelector('#hint').innerText),'')
-   if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+n+'.png'})
-  }
-  const entry=phone&&new URL(url).pathname==='/'?new URL('/tidewright.html',url).href:url
-  await p.goto(entry)
-  assert.match(await p.title(),/Tidewright/)
-  let s=await tick(.3)
-  const title=await p.locator('#hint').evaluate(el=>getComputedStyle(el,'::before').content)
-  assert.match(title,/Tidewright/)
-  assert.ok(await p.locator('#hint').isVisible())
-  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
-  console.log('Opened',entry,'at',p.url(),width,height,title)
-  if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+'Entry.png'})
-  await p.keyboard.press('h');await tick(.13)
-  assert.equal(s.zone,'spiral',JSON.stringify(errors))
-  await shot('First')
-  if(phone)s=await click(225,476,5.5)
-  else{
-   await p.keyboard.down('w');await tick(4.16);await p.keyboard.up('w')
-   s=await tick(1.1)
-  }
-  await shot('Bench')
-  assert.equal(s.zone,'bench')
-  const crank=()=>phone?click(346,461,1.65):click(962,419,1.65)
-  const travel=()=>phone?click(309,231,5.6):click(1055,242,5.6)
-  s=await crank();console.log('Wound',phone,s)
-  assert.equal(s.lit,'true')
-  s=await travel();await shot('Fast')
-  assert.equal(s.zone,'balcony')
-  s=await tick(4)
-  assert.equal(s.reply,'false')
-  assert.ok(Number(s.gaps.split(',')[0])<3&&s.gaps)
-  console.log('Too fast',phone,s.gaps)
-  if(phone)s=await click(183,742,6.45)
-  else {await p.keyboard.press('r');s=await tick(6.45)}
-  await shot('Return')
-  assert.equal(s.zone,'bench')
-  const center=()=>phone?click(185,446):click(537,477)
-  s=await center()
-  await shot('Open')
-  assert.equal(s.lid,'true')
-  s=await center();assert.equal(s.hand,'12')
-  await shot('Removed')
-  s=await crank();assert.equal(s.lit,'false')
-  s=phone?await click(40,444):await click(204,418)
-  await shot('Held')
-  assert.equal(s.hand,'24')
-  s=phone?await click(193,438):await click(571,399)
-  assert.equal(s.shaft,'24')
-  s=await crank()
-  await shot('Wind')
-  assert.equal(s.lit,'true')
-  s=await travel();await shot('Sea')
-  assert.equal(s.zone,'balcony')
-  // Look away before the signal. The keeper should turn to see the reply.
-  await p.keyboard.down('ArrowDown');await p.keyboard.down('ArrowLeft')
-  await tick(1.4);await p.keyboard.up('ArrowDown');await p.keyboard.up('ArrowLeft')
-  s=await tick(5.4);await shot('Reply')
-  assert.equal(s.reply,'true')
-  assert.equal(s.gaps,'4.00,4.00')
-  console.log('Answered',phone,s.gaps)
-  await p.keyboard.press('h');await tick(.13)
-  assert.ok(await p.locator('#pause').isVisible())
-  await p.keyboard.press('Escape')
-  assert.ok(await p.getByRole('button',{name:/Look toward the harbor/}).isVisible())
-  assert.equal(await p.getByRole('link',{name:'Play Neural Foundry'}).getAttribute('href'),'./index.html')
-  await p.getByRole('button',{name:/Look toward the harbor/}).press('Enter')
-  assert.equal(await p.locator('dialog').isVisible(),false)
-  await tick(1.2)
-  if(!phone){
-   await p.keyboard.press('Escape')
-   await p.getByRole('link',{name:'Play Neural Foundry'}).press('Enter')
-   await p.waitForURL('**/index.html')
-   assert.match(await p.title(),/Neural Foundry/)
-   console.log('Campaign link opened',p.url())
-  }
-  assert.deepEqual(errors,[])
-  await p.close()
- }
- }finally{await b.close()}
-})()
+})();

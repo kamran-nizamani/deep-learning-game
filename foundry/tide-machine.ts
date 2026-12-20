@@ -1,8 +1,8 @@
 import * as T from '../engine/three.module.min.js'
-import {V,box,ring,cyl,rod,glow,group,lamp,shadow,batch,mesh,mat,iron,white,light,hemp,brass,green,red,rim,black} from './tide-kit.ts'
+import {V,box,ring,cyl,rod,glow,group,shadow,batch,mesh,iron,white,light,hemp,brass,green,red,rim,black} from './tide-kit.ts'
 import {Clock,tau,clamp} from './tide-clock.ts'
 
-function wheel(parent,n:number,broken=false){
+function wheel(parent:any,n:number,broken=false){
  const g=group(parent),r=n*.019,c=broken?'metal:995432':brass
  ring(g,c,0,0,0,r-.044,.044,false,64)
  ring(g,rim,0,0,.043,r-.065,.009)
@@ -23,7 +23,7 @@ function wheel(parent,n:number,broken=false){
  if(!broken)box(g,light,0,r-.064,.058,.047,.073,.016)
  batch(g);return g
 }
-function dial(g,x,y,z,r){
+function dial(g:any,x:number,y:number,z:number,r:number){
  const a=group(g,x,y,z)
  cyl(a,black,0,0,0,r,.075,true)
  ring(a,rim,0,0,.046,r,.017)
@@ -33,7 +33,7 @@ function dial(g,x,y,z,r){
  }
  return a
 }
-function bob(g,x,y,z){
+function bob(g:any,x:number,y:number,z:number){
  const p=group(g,x,y,z)
  cyl(p,brass,0,0,0,.122,.32)
  for(const j of [-1,1])cyl(p,iron,0,.137*j,0,.134,.047)
@@ -45,7 +45,7 @@ export class Machine{
  rope:any[]=[];lastGrip=0;gripTime=-1;start=V();lastShaft=12;lastSpare=24;previousHand=0;transfer=0
  door;drive;output;spares;held;rotor;crank;weight;cable;idle;light;guide;grip;flash;tick
  pendulum;lamp;driveMount;low;post;spindle;beacon;lit;ghost
- constructor(scene,camera){
+ constructor(scene:any,camera:any){
   const g=group(scene),cx=-1
   shadow(g,cx,.019,.25,5.9,3.15)
   for(const x of [-2.59,.47]){

@@ -1,9 +1,9 @@
 import * as T from '../engine/three.module.min.js'
 import {Clock,tau,clamp} from './tide-clock.ts'
-import {V,mesh,group,box,cyl,glow,mat,rand,batch,black,white} from './tide-kit.ts'
+import {mesh,group,box,cyl,glow,rand,batch,black,white} from './tide-kit.ts'
 const common=`
 varying vec3 pos;
-uniform float time,bolt,beam,power,reply;
+uniform float time,bolt,beam,power,reply,dawn;
 float hash(vec2 p){
  vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));
  q+=dot(q,q.yzx+33.33);
@@ -35,6 +35,7 @@ const sky=common+`void main(){
  col*=1.-smoothstep(.27,.73,c)*.74;
  col+=bolt*vec3(.45,.64,.82)*(.7-c)*2.2;
  col=mix(vec3(.21,.33,.38)+bolt*.17,col,smoothstep(-.15,.14,d.y));
+ col+=dawn*vec3(1.,.48,.19)*exp(-5.*h)*(.18+c*.78);
  gl_FragColor=vec4(col,1.);
 }`
 const water=common+`void main(){
@@ -48,6 +49,7 @@ const water=common+`void main(){
  vec3 col=vec3(.027,.075,.094)+vec3(.16,.32,.36)*w*w+(moon+.16+bolt)*crest*vec3(.56,.76,.87)+vec3(1.,.79,.42)*sweep*(crest+.14);
  col+=vec3(1.,.64,.23)*reply*pow(max(0.,-d.z),150.)*(crest+w*w*.63);
  col=mix(col,vec3(.21,.33,.38),smoothstep(28.,160.,length(p)));
+ col+=dawn*vec3(.64,.33,.16)*(.22+crest+w*.19);
  gl_FragColor=vec4(col,1.);
 }`
 const shaft=common+`varying_unused
@@ -61,10 +63,10 @@ void main(){
  gl_FragColor=vec4(vec3(1.,.86,.55),power*soft*(.32+.62*exp(-l*.065))*(.61+.55*noise(pos.xz*.44+time*.64)));
 }`.replace('varying_unused','')
 export class Sea{
- u={reply:{value:0},time:{value:0},bolt:{value:0},beam:{value:0},power:{value:0}}
+ u={dawn:{value:0},reply:{value:0},time:{value:0},bolt:{value:0},beam:{value:0},power:{value:0}}
  shaft;lamp;halo;heart;rain;rainPositions;fog:any[]=[];blink;sun;windows:any[]=[]
- constructor(scene){
-  const shader=(fragmentShader,extra={})=>new T.ShaderMaterial({uniforms:this.u,vertexShader:vert,fragmentShader,...extra})
+ constructor(scene:any){
+  const shader=(fragmentShader:string,extra={})=>new T.ShaderMaterial({uniforms:this.u,vertexShader:vert,fragmentShader,...extra})
   const skybox=mesh(scene,new T.SphereGeometry(192,40,24),shader(sky,{side:T.BackSide,depthWrite:false}))
   skybox.renderOrder=10
   const sea=mesh(scene,new T.PlaneGeometry(360,360),shader(water),0,-10.5,0);sea.rotation.x=-Math.PI/2;sea.renderOrder=5

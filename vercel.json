@@ -3,7 +3,36 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "redirects": [
-    { "source": "/", "destination": "/tidewright.html", "permanent": false }
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/tidewright.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/practice.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/forge.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/relay.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/reef.html",
+      "destination": "/",
+      "permanent": false
+    }
   ],
   "headers": [
     {

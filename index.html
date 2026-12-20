@@ -1,24 +1,41 @@
 <!doctype html>
 <html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1024">
-<title>Neural Foundry • Signal Isles</title>
-<link rel="icon" href="data:,">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tidewright · The Last Watch</title>
+<meta name="description" content="Repair a lighthouse and carry a lost message home in a playable voyage through 33 deep learning challenges.">
+<link rel="canonical" href="https://deep-learning-game.vercel.app/"><meta property="og:title" content="Tidewright · The Last Watch">
+<meta property="og:image" content="https://deep-learning-game.vercel.app/coast.svg"><meta name="theme-color" content="#081922"><link rel="icon" href="/coast.svg">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080e1d;color:#edfcff;font:16px/1.48 system-ui,sans-serif}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;outline:0}
-#boot,dialog{position:fixed;max-width:min(94vw,550px);max-height:91dvh;background:#0a142af7;color:inherit;padding:24px;border:1px solid #60ddea59;border-radius:18px;box-shadow:0 22px 90px #01051490}
-#boot{top:41%;left:50%;transform:translate(-50%,-50%);text-align:center;letter-spacing:.1em}
-dialog::backdrop{background:#01071db3;backdrop-filter:blur(4px)}
-button{font:inherit;border:1px solid #759fb460;background:#152946;color:#effcff;cursor:pointer;padding:9px 14px;margin:3px;border-radius:9px;min-height:44px}
-button:hover,button:focus-visible{border-color:#7bfdea;color:#83fff4}button:disabled{opacity:.58;cursor:default}
-a{color:#66ede4}p,h1,h2{margin:0 0 12px}h2{font-size:16px;color:#ffc97f;margin-top:12px}
-#live{width:1px;height:1px;overflow:hidden;position:absolute;clip-path:inset(50%)}
-</style></head>
-<body>
-<canvas id="space" aria-hidden="true"></canvas>
-<canvas id="hud" tabindex="0" aria-label="Neural Foundry. Enter to begin or resume. Move with WASD, F to carry, R to rotate, E to use, M for survey, Tab for inventory, Escape to pause."></canvas>
-<div id="boot">NEURAL FOUNDRY<br>Waking the station…<br><a href="./practice.html">Open legacy practice</a></div>
-<dialog id="menu" aria-labelledby="heading"></dialog><div id="live" role="status"></div>
-<script type="module" src="./foundry/main.js"></script></body></html>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#081922;color:#f9edce;font:17px/1.45 system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;user-select:none}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:none;background:none;padding:7px 12px}
+button:focus-visible,button:hover:not(:disabled),a:hover{outline:1px solid #ffc16a;color:#ffda93;background:#ffcb7914}
+button:disabled{opacity:.58;cursor:default}
+#shell{position:relative;z-index:3}section,#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:safe center;overflow:auto;
+ padding:max(24px,env(safe-area-inset-top)) max(7vw,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(7vw,env(safe-area-inset-left));
+ background:linear-gradient(90deg,#04151efc 1%,#04151ee8 30%,#04151e66 65%,transparent)}
+section:not(.title){background:#05151df0;align-items:stretch;padding-inline:max(6vw,calc(50vw - 270px))}
+h1,h2{font:normal clamp(36px,5vw,65px)/1 Georgia,serif;margin:10px 0 24px;letter-spacing:-.04em}
+h1{font-size:min(10vw,16vh,126px);text-shadow:0 4px 18px #041019;letter-spacing:-.055em}
+p{color:#c8d5cf;margin:5px 0 14px;max-width:52ch}small{color:#eebf79;font-weight:650;letter-spacing:.19em;font-size:.73em}
+section button{text-align:left;border-bottom:1px solid #ffe1a51c;flex:none}
+.title button{padding-left:0;min-width:min(266px,80vw);font-family:Georgia,serif;font-size:1.17em}
+.title p{max-width:min(38vw,415px);font-size:.87em;text-shadow:0 1px 6px #000}
+.title strong{color:#ffd494}.title button:hover{padding-left:10px}
+#hint,#speech,#warning{position:fixed;text-align:center;width:min(92vw,750px);left:50%;transform:translateX(-50%);text-shadow:0 2px 4px black,0 0 10px #000;font-weight:600;pointer-events:none}
+#hint{bottom:max(5%,env(safe-area-inset-bottom))}#speech{top:7%;font:italic 1.2em Georgia;max-width:73vw}
+#warning{bottom:1%;color:#ffbda2;font-size:.81em}
+#pause,#book{position:fixed;top:max(12px,env(safe-area-inset-top));background:#06151daf;border:1px solid #ffd79166;border-radius:50%;width:46px;height:46px;z-index:2}
+#pause{right:max(12px,env(safe-area-inset-right))}#book{left:max(12px,env(safe-area-inset-left))}
+#start{z-index:5;background:#06151dee;align-items:center}#start p{max-width:460px;text-align:center}
+@media(max-width:640px){section.title{background:linear-gradient(0deg,#03141bfc 10%,#03141ba3 70%,#03141b15);justify-content:safe flex-end}.title p{max-width:84vw}h1{font-size:16vw}}
+@media(max-height:550px) and (min-width:610px){section.title{display:block;padding:4vh 6vw}.title button{min-width:0;width:43%;display:inline-block;margin-right:4%;font-size:1em}h1{margin-bottom:6px}.title p{max-width:78vw}}
+</style></head><body>
+<canvas id="world" tabindex="0" aria-label="Tidewright lighthouse"></canvas>
+<canvas hidden id="bench" tabindex="0" aria-label="Keeper's workbench"></canvas>
+<div id="hint" role="status"></div><div id="speech" aria-live="polite"></div><div id="warning" role="alert"></div>
+<button id="pause" hidden aria-label="Pause">Ⅱ</button><button id="book" hidden aria-label="Field journal">✧</button>
+<div id="shell"></div>
+<main id="start"><h2>Tidewright</h2><p>Repair a twilight lighthouse, trace a signal across five coastal districts and learn how a neural network works.</p><p id="loading">Opening the sea chart…</p><a href="/">Reload game</a></main>
+<script type="module" src="/foundry/tide-shell.js"></script></body></html>

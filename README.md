@@ -1,64 +1,24 @@
-# Neural Foundry • Signal Isles
+# Tidewright · The Last Watch
 
-**[Play Tidewright — Live](https://deep-learning-game.vercel.app/tidewright.html)**
+**[Play Tidewright](https://deep-learning-game.vercel.app/)**
 
-Climb the lighthouse stairs, follow the uneven clack and replace the damaged gear. Wind the counterweight, then step onto the balcony to watch for a reply from the harbor.
+Two clean beats. A slip. Bring a lighthouse back into time, follow the answering signal and guide the fleet home through five coastal districts. The lighthouse and the 33 two-part repairs share one journey and one local save.
 
-Click or tap the parts directly. On desktop, use WASD to move, Space to wind and H to hide hints. Press C to center the view. On mobile, tap to walk and interact. The pause menu also links to Neural Foundry.
+## Take the watch
 
-## Neural Foundry campaign
+Climb with W or tap the stairs. Use WASD to walk, drag or use arrows to look, and use E or tap a part. Trade the chipped wheel on the left rack. Use Space or wind the red handle, then Q or tap the arch. R returns from the balcony. C centers the view. Follow the pulsing cable when the harbor answers.
 
-[Enter the station](https://deep-learning-game.vercel.app/index.html) · [Engineering and curriculum](docs/foundry.md) · [Design research](docs/foundry-decisions.md)
+At the instruments, tap parts or move between them with left and right. Turn with up and down. You can also tap patches on the scanner, cargo frames, sorting chutes and window positions. Mark the brass forecast scale with P or a tap. Pull with Space, then use Space to hold or resume, comma and period to step, R to replay, or End for the final reading. The forecast records your prediction. The simulation judges the apparatus.
 
-Restore a silent computational station. Move an engineer across 33 connected decks. Carry two inputs to a broken neuron, install signed weights, add bias and connect the output chamber. Ignite it, inspect each signal and correct the machine. A working output opens transit to the next deck.
+The star or H opens the journal. Escape pauses. Saved parts survive a reload. An interrupted calculation restarts at its input. Chapter Select revisits discovered repairs without replacing the main voyage. The same browser profile and site hold your progress. Clearing site data removes that history.
 
-### Controls
+## Build and verification
 
-| Action | Desktop | Touch |
-|---|---|---|
-| Move | WASD, arrows, click ground | Tap the floor or drag at the lower left |
-| Aim | Drag empty floor, wheel to zoom | Drag the scene, pinch to zoom |
-| Approach and use | Click a marker or a component | Tap a marker or a component |
-| Carry | F to lift or release, drag part to mount | F or tap part then socket |
-| Turn or tune | R near a part or while holding it | Turn button |
-| Activate, inspect | E to use, right click to inspect | Use or open Kit to locate equipment |
-| Jump | Space | Up arrow |
-| View | M for overhead, G for close views | Map and Lens |
-| Trace | Space to hold, arrows to step, P to replay | Hold, chevrons, Replay |
-| Mission, hints and settings | Tab, H, Escape | Kit, ?, pause |
+Node 24 and npm are required. Run `npm ci --ignore-scripts`, `npm run typecheck`, `npm run lint`, `npm test` and `npm run build`. Serve with `node scripts/serve.js dist`. Only dist is public. WebGL 2 is required.
 
-Visit the transit map from pause to revisit unlocked decks. New Game asks before replacing progress. Restart Deck resets only the current machine. The settings menu includes rebinding, low graphics, reduced motion, larger prompts, sound switches and playback speed. Browser storage is local to the origin and browser profile.
+For the separate browser harness install Playwright as described in [CI](.github/workflows/game.yml). With the server running, use `node tests/coast-routes.cjs`, `node tests/tide-touch.cjs` and `npm run browser`. CAPTURE chooses a screenshot directory. VIDEO records a continuous desktop run with Playwright’s video runtime. [Design, test scope and limitations](docs/tidewright.md).
 
-### Run
-
-Use Node 24 and npm. The runtime uses Three.js. TypeScript is a development dependency. The build emits local JavaScript modules, shaders and the Three license. No API key or account is required.
-
-```sh
-npm ci --ignore-scripts
-npm run typecheck
-npm run lint
-npm test
-npm run build
-node scripts/serve.js dist
-```
-
-Open http://127.0.0.1:4173/. Run `npm run build` again after editing. In a second terminal with the server running, install the pinned browser driver and play the game.
-
-```sh
-npm install --no-save --package-lock=false playwright@1.58.2
-npx playwright install chromium firefox webkit
-node tests/tide.cjs
-node tests/world.cjs
-```
-
-`CAPTURE` may point to an existing directory for screenshots and an input log. `CHROME_PATH` selects a local Chromium executable. The new world requires WebGL 2. See the [CI workflow](.github/workflows/game.yml) for older game regression tests.
-
-### Preserved editions
-
-- [Original practice campaign](https://deep-learning-game.vercel.app/practice.html) · [course topic map](docs/curriculum.md)
-- [Prism Reef](https://deep-learning-game.vercel.app/reef.html) · [Beacon Forge](https://deep-learning-game.vercel.app/forge.html) · [Storm Relay](https://deep-learning-game.vercel.app/relay.html)
-
-The other root design and audit files describe earlier iterations. This release uses original small datasets and fixtures. It does not redistribute lectures, quizzes or notebooks. No external course provider has certified this game.
+The exercises use small original examples. Coverage follows the supplied 33 topics. No external course provider has certified the game.
 
 ## Credits
 

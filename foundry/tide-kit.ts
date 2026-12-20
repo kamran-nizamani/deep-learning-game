@@ -3,10 +3,10 @@ import {tau} from './tide-clock.ts'
 export const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 let seed=847
 export function rand(){seed=(1664525*seed+1013904223)>>>0;return seed/4294967296}
-export function group(parent,x=0,y=0,z=0){
+export function group(parent:any,x=0,y=0,z=0){
  const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
 }
-export function mesh(parent,geo,mat,x=0,y=0,z=0){
+export function mesh(parent:any,geo:any,mat:any,x=0,y=0,z=0){
  const m=new T.Mesh(geo,mat);parent.add(m);m.position.set(x,y,z);return m
 }
 export function canvas(n:number){
@@ -21,11 +21,11 @@ function finish(ctx:CanvasRenderingContext2D){
 function texture(kind:string){
  const c=canvas(512),n=512,im=c.createImageData(n,n)
  const fields=Array.from({length:7},(_,i)=>Float32Array.from({length:4**(i+1)},rand))
- function noise(x,y,k){
+ function noise(x:number,y:number,k:number){
   const t=fields[k],w=2<<k
   x*=w;y*=w
   const u=Math.floor(x),v=Math.floor(y),a=x-u,b=y-v
-  const at=(i,j)=>t[(i&(w-1))+w*(j&(w-1))]
+  const at=(i:number,j:number)=>t[(i&(w-1))+w*(j&(w-1))]
   return (at(u,v)*(1-a)+at(u+1,v)*a)*(1-b)+(at(u,v+1)*(1-a)+at(u+1,v+1)*a)*b-.5
  }
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
@@ -65,17 +65,17 @@ function radial(dark:boolean){
  c.fillStyle=fill;c.fillRect(0,0,128,128);return finish(c)
 }
 const shade=radial(true),bloom=radial(false)
-export function glow(g,x,y,z,size,color,opacity=1){
+export function glow(g:any,x:number,y:number,z:number,size:number,color:number,opacity=1){
  const v=new T.Sprite(new T.SpriteMaterial({map:bloom,color,opacity,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
  v.position.set(x,y,z);v.scale.setScalar(size);g.add(v);return v
 }
 const shadowMat=new T.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false,opacity:.88})
 const plane=new T.PlaneGeometry()
-export function shadow(g,x,y,z,w,d,vertical=false){
+export function shadow(g:any,x:number,y:number,z:number,w:number,d:number,vertical=false){
  const m=mesh(g,plane,shadowMat,x,y,z);m.scale.set(w,d,1);m.rotation.x=vertical?0:-Math.PI/2;return m
 }
 const geo=new Map<string,any>(),materials=new Map<string,any>()
-const maps={stone:texture('stone'),oak:texture('oak'),metal:texture('metal')}
+const maps:Record<string,any>={stone:texture('stone'),oak:texture('oak'),metal:texture('metal')}
 const env=reflection()
 export function mat(id:string){
  if(materials.has(id))return materials.get(id)
@@ -90,27 +90,27 @@ function shape(k:string,build:()=>any){
  return geo.get(k)
 }
 export const brass='metal:d39a4c',rim='metal:ffcf77',iron='metal:283333',black='flat:111719',green='metal:397065',red='metal:ba441c',hemp='oak:c09458',light='lit:ffde8d',white='lit:fffbe1'
-export function box(g,c,x,y,z,w,h,d,ry=0){
+export function box(g:any,c:string,x:number,y:number,z:number,w:number,h:number,d:number,ry=0){
  const m=mesh(g,shape('box',()=>new T.BoxGeometry()),mat(c),x,y,z);m.scale.set(w,h,d);m.rotation.y=ry;return m
 }
-export function cyl(g,c,x,y,z,r,h,front=false,n=32){
+export function cyl(g:any,c:string,x:number,y:number,z:number,r:number,h:number,front=false,n=32){
  const m=mesh(g,shape('c'+n,()=>new T.CylinderGeometry(1,1,1,n)),mat(c),x,y,z)
  m.scale.set(r,h,r);if(front)m.rotation.x=Math.PI/2;return m
 }
-export function ring(g,c,x,y,z,r,t,flat=false,n=48){
+export function ring(g:any,c:string,x:number,y:number,z:number,r:number,t:number,flat=false,n=48){
  const m=mesh(g,shape('r'+r+'-'+t+'-'+n,()=>new T.TorusGeometry(r,t,7,n)),mat(c),x,y,z)
  if(flat)m.rotation.x=Math.PI/2;return m
 }
-export function rod(g,c,a,b,r){
+export function rod(g:any,c:string,a:any,b:any,r:number){
  const m=cyl(g,c,...V().addVectors(a,b).multiplyScalar(.5).toArray() as [number,number,number],r,a.distanceTo(b),false,8)
  m.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());return m
 }
 // Collapse each rigid assembly to one draw per geometry and finish.
-export function batch(g){
+export function batch(g:any){
  const bins=new Map<string,any[]>()
  g.updateWorldMatrix(true,true)
  const inverse=g.matrixWorld.clone().invert()
- g.traverse(m=>{
+ g.traverse((m:any)=>{
   if(!m.isMesh||m.isInstancedMesh||m.material.transparent||m.userData.keep)return
   const k=m.geometry.uuid+m.material.uuid
   if(!bins.has(k))bins.set(k,[])
@@ -123,7 +123,7 @@ export function batch(g){
   g.add(m)
  }
 }
-export function lamp(g,x,y,z,s=1){
+export function lamp(g:any,x:number,y:number,z:number,s=1){
  const a=group(g,x,y,z);a.scale.setScalar(s)
  cyl(a,light,0,0,0,.103,.32,false,12)
  for(const sign of [-1,1]){

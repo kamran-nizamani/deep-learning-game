@@ -1,11 +1,11 @@
-name: Game checks
+name: Tidewright
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
   campaign:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -17,26 +17,31 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium firefox webkit
-      - name: Verify the live lighthouse on desktop and touch
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: TIDE_URL=https://deep-learning-game.vercel.app/ CAPTURE="$RUNNER_TEMP" node tests/tide.cjs
-      - name: Save live browser screenshots
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push' && !cancelled()
-        uses: actions/upload-artifact@v4
-        with:
-          name: lighthouse
-          path: ${{ runner.temp }}/tw*.png
-          retention-days: 7
-      - name: Play the built campaign
+      - name: Play the release
         run: |
           node scripts/serve.js dist &
           server=$!
           trap 'kill "$server"' EXIT
-          if [ "$GITHUB_REF" != refs/heads/main ]; then node tests/tide.cjs; fi
-          for engine in chromium firefox webkit; do
-            ENGINE=$engine npm run browser
+          export CAPTURE="$RUNNER_TEMP/coast"
+          mkdir -p "$CAPTURE"
+          if [ "$GITHUB_REF" = refs/heads/main ] && [ "$GITHUB_EVENT_NAME" = push ]; then
+            export TIDE_URL=https://deep-learning-game.vercel.app/
+          fi
+          node tests/coast-routes.cjs
+          node tests/tide-touch.cjs
+          npm run browser
+      - name: Additional routing and menu checks
+        if: success()
+        run: |
+          node scripts/serve.js dist &
+          server=$!
+          trap 'kill "$server"' EXIT
+          for engine in firefox webkit; do
+            ENGINE=$engine node tests/coast-routes.cjs
           done
-          node tests/reef.cjs
-          node tests/forge.cjs
-          node tests/relay.cjs
-          node tests/world.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tidewright
+          path: ${{ runner.temp }}/coast/*.png
+          retention-days: 7

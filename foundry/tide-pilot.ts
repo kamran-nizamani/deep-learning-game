@@ -1,4 +1,4 @@
-import {Clock,clamp,tau,type Part} from './tide-clock.ts'
+import {Clock,clamp,type Part} from './tide-clock.ts'
 import {stair,arc} from './tide-tower.ts'
 const mix=(x:number,t:number,dt:number)=>x+(t-x)*(1-Math.exp(-dt*6))
 const turn=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))

@@ -1,7 +1,7 @@
 {
-  "name": "signal-isles",
+  "name": "tidewright",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "engines": {
     "node": "24.x"
@@ -10,14 +10,20 @@
     "dev": "npm run build && node scripts/serve.js dist",
     "test": "node --test tests/*.test.js tests/*.test.ts",
     "build": "node scripts/build.js",
-    "browser": "node tests/browser.cjs",
-    "lint": "node scripts/lint.js",
+    "browser": "node tests/tide.cjs",
+    "lint": "node scripts/lint.js && biome lint --only=correctness/noUndeclaredVariables --only=correctness/noUnusedImports --only=suspicious/noDoubleEquals foundry/tide*",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
     "three": "0.180.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.3.14",
+    "@types/react": "19.2.10",
+    "@types/react-dom": "19.2.3",
+    "esbuild": "0.27.3",
     "typescript": "5.9.3"
   }
 }
