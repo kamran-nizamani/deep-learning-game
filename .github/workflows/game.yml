@@ -22,6 +22,7 @@ jobs:
           node scripts/serve.js dist &
           server=$!
           trap 'kill "$server"' EXIT
+          node tests/tide.cjs
           for engine in chromium firefox webkit; do
             ENGINE=$engine npm run browser
           done

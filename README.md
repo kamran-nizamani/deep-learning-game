@@ -4,11 +4,11 @@
 
 Climb the lighthouse stairs, follow the uneven clack and replace the damaged gear. Wind the counterweight, then step onto the balcony to watch for a reply from the harbor.
 
-Click or tap the parts directly. On desktop, use WASD to move, Space to wind and H to hide hints. On mobile, tap to walk and interact.
+Click or tap the parts directly. On desktop, use WASD to move, Space to wind and H to hide hints. Press C to center the view. On mobile, tap to walk and interact. The pause menu also links to Neural Foundry.
 
 ## Neural Foundry campaign
 
-[Enter the station](https://deep-learning-game.vercel.app/) · [Engineering and curriculum](docs/foundry.md) · [Design research](docs/foundry-decisions.md)
+[Enter the station](https://deep-learning-game.vercel.app/index.html) · [Engineering and curriculum](docs/foundry.md) · [Design research](docs/foundry-decisions.md)
 
 Restore a silent computational station. Move an engineer across 33 connected decks. Carry two inputs to a broken neuron, install signed weights, add bias and connect the output chamber. Ignite it, inspect each signal and correct the machine. A working output opens transit to the next deck.
 
@@ -47,6 +47,7 @@ Open http://127.0.0.1:4173/. Run `npm run build` again after editing. In a secon
 ```sh
 npm install --no-save --package-lock=false playwright@1.58.2
 npx playwright install chromium firefox webkit
+node tests/tide.cjs
 node tests/world.cjs
 ```
 

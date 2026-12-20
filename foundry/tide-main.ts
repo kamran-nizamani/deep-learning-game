@@ -8,6 +8,7 @@ import {Keeper} from './tide-pilot.ts'
 import {Sound} from './tide-audio.ts'
 const el=(id:string)=>document.getElementById(id)!
 const canvas=el('world') as HTMLCanvasElement,menu=el('menu') as HTMLDialogElement,hint=el('hint'),pause=el('pause')
+if(/^#practice\/\d+$/.test(location.hash))location.replace('./practice.html'+location.hash)
 const gl=canvas.getContext('webgl2',{alpha:false,antialias:true})
 if(!gl)el('start').textContent='The lantern needs WebGL 2. Enable hardware acceleration and reload.'
 else launch(gl)
@@ -107,6 +108,12 @@ function launch(context:WebGL2RenderingContext){
   else if(id)p.use(id)
   else if(!p.bench)p.use('return')
  }
+ function centerView(){
+  zoom=0
+  if(p.stairs){p.look=p.tilt=0;return}
+  const yaw=p.outside?Math.atan2(p.x-1.98,p.z+71):Math.atan2(p.x+1,p.z-.68)
+  p.face(yaw,p.outside?-.092:0)
+ }
  function controls(){
   recall();sound.ac?.suspend().catch(()=>{})
   menu.replaceChildren()
@@ -115,7 +122,11 @@ function launch(context:WebGL2RenderingContext){
   add('h1','Tidewright')
   add('p','WASD moves. Drag to look or use the arrow keys. E handles the part at the center of your view. Hold Space to wind. Tap the stairs, the brasswork or the open arch to approach. Tap the lower edge of the balcony to return.')
   add('p','Match two flash intervals to the four-second bell. Listen from the balcony. H hides all prompts. Hold two fingers on the screen or press Escape for this menu.')
-  button('Back to the tower',resume)
+  button('Resume',resume)
+  button(p.outside?'Look toward the harbor   ·   C':'Center view   ·   C',()=>{centerView();resume()})
+  button('Restart Tidewright',()=>location.reload())
+  const campaign=add('a','Play Neural Foundry') as HTMLAnchorElement
+  campaign.href='./index.html'
   function toggle(title:string,v:boolean,fn:()=>void){button(title+'   ·   '+(v?'on':'off'),()=>{fn();controls()})}
   toggle('Hints',!clean,()=>{clean=!clean});toggle('Sound captions',caption,()=>{caption=!caption})
   toggle('Reduced motion',p.still,()=>{p.still=!p.still})
@@ -155,11 +166,12 @@ function launch(context:WebGL2RenderingContext){
  addEventListener('keydown',e=>{
   if(menu.open||e.altKey||e.ctrlKey||e.metaKey)return
   const k=e.key.toLowerCase()
-  if(!['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright','e','f','h',' ','escape','shift','r','q'].includes(k))return
+  if(!['w','s','a','d','arrowup','arrowdown','arrowleft','arrowright','e','f','h','c',' ','escape','shift','r','q'].includes(k))return
   e.preventDefault();sound.start();held.add(k)
   if(e.repeat)return
   if(k==='escape')controls()
   if(k==='h')clean=!clean
+  if(k==='c')centerView()
   if(k==='e'||k==='f')use()
   if(k===' '&&p.bench)c.act('crank')
   if(k==='r')p.use('return')
@@ -172,7 +184,9 @@ function launch(context:WebGL2RenderingContext){
   if((hold||held.has(' '))&&p.bench)c.act('crank')
   if(key('arrowleft')||key('arrowright')||key('arrowup')||key('arrowdown'))
    p.orbit((key('arrowright')-key('arrowleft'))*dt*1.49,(key('arrowdown')-key('arrowup'))*dt)
+  const answered=c.won
   p.travel(dt,key('w')-key('s'),key('d')-key('a'),!!key('shift'))
+  if(!answered&&c.won)centerView()
   if(stepCount%480===0)cue('bell')
   if(stepCount%1788===560)cue('thunder')
   if(stepCount%1440===120&&!c.won)cue('bar')
@@ -180,7 +194,7 @@ function launch(context:WebGL2RenderingContext){
  }
  function guidance(){
   const off=clean||c.won
-  pause.hidden=off
+  pause.hidden=clean
   const e=touch?'Tap':'E  ·'
   const s=off?'':c.time<until?short:p.path.length||p.climbing?'':p.stairs?(touch?'Tap the stairs to climb':'W  ·  Climb toward the clack     /     H  ·  Hide hints'):
    p.outside?(c.wrong?'The beam outruns the bell.':!c.running?'The weight has run down.':c.watch.ready?'':'Listen for the answering lantern.')+(touch?'   Tap low to return.':'   R  ·  Return'):

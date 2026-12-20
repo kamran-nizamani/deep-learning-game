@@ -112,6 +112,8 @@ export class Keeper{
   const previous=this.stride
   this.stride+=distance*(this.stairs?1.98:1.42)
   if(Math.floor(this.stride)>Math.floor(previous))c.cue('step')
+  // Keep the horizon inside the narrowest zoom even when entering on foot.
+  if(this.outside)this.pitch=clamp(this.pitch,-.29,.24)
   c.step(dt,this.outside&&this.z< -6.6)
  }
 }

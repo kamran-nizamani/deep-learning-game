@@ -1,6 +1,6 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
-const url=process.env.TIDE_URL||'http://127.0.0.1:4234/tidewright.html'
+const url=process.env.TIDE_URL||'http://127.0.0.1:4173/'
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader']})
  try{
@@ -28,7 +28,9 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4234/tidewright.html'
    assert.equal(await p.locator('#hint').innerText(),'')
    if(process.env.CAPTURE)await p.screenshot({path:process.env.CAPTURE+'/tw'+(phone?'P':'D')+n+'.png'})
   }
-  await p.goto(url+'#clean')
+  const entry=phone&&!process.env.TIDE_URL?new URL('/tidewright.html',url).href:url
+  await p.goto(entry+'#clean')
+  assert.match(await p.title(),/Tidewright/)
   let s=await tick(.3)
   assert.equal(s.zone,'spiral',JSON.stringify(errors))
   await shot('First')
@@ -74,6 +76,11 @@ const url=process.env.TIDE_URL||'http://127.0.0.1:4234/tidewright.html'
   assert.equal(s.reply,'true')
   assert.equal(s.gaps,'4.00,4.00')
   console.log('Answered',phone,s.gaps)
+  await p.keyboard.press('h');await tick(.13)
+  assert.ok(await p.locator('#pause').isVisible())
+  await p.keyboard.press('Escape')
+  assert.ok(await p.getByRole('button',{name:/Look toward the harbor/}).isVisible())
+  assert.equal(await p.getByRole('link',{name:'Play Neural Foundry'}).getAttribute('href'),'./index.html')
   assert.deepEqual(errors,[])
   await p.close()
  }

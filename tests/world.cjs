@@ -1,7 +1,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const url=process.env.GAME_URL||'http://127.0.0.1:4173/'
+const url=process.env.GAME_URL||'http://127.0.0.1:4173/index.html'
 const routes=require('./routes.json')
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||undefined,args:['--enable-unsafe-swiftshader']})

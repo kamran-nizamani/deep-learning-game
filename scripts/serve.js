@@ -3,7 +3,11 @@ import {readFile} from 'node:fs/promises'
 import {extname} from 'node:path'
 const server=createServer(async(req,res)=>{
   const p=req.url.split('?')[0]
-  const file=p==='/'?'/index.html':p
+  if(p==='/'){
+    res.writeHead(307,{Location:'/tidewright.html'+req.url.slice(1),'Cache-Control':'no-store'})
+    return res.end()
+  }
+  const file=p
   try{
     if(!/^\/(index\.html|tidewright\.html|practice\.html|foundry\/[\w-]+\.js|reef\.html|forge\.html|relay\.html|engine\/(LICENSE|three\.(core|module)\.min\.js)|src\/[\w-]+\.(js|css|svg))$/.test(file))throw Error()
     const source=!process.argv[2]&&file.startsWith('/engine/')?
