@@ -71,13 +71,28 @@ export function launch() {
     hold = false;
     last = 0;
   };
+  // Scale only the 3D target. Text and the instruments retain native coordinates.
+  let pixelBudget = 1320000,
+    slowFrames = 0,
+    fastFrames = 0;
+  function adapt(dt: number) {
+    slowFrames = dt > 0.043 ? slowFrames + 1 : 0;
+    fastFrames = dt > 0 && dt < 0.021 ? fastFrames + 1 : 0;
+    if (slowFrames >= 12 && canvas.width * canvas.height > 225000) {
+      pixelBudget = Math.max(210000, Math.floor(canvas.width * canvas.height * 0.64));
+    } else if (fastFrames >= 200 && pixelBudget < 1320000 && !low) {
+      pixelBudget = Math.min(1320000, Math.floor(pixelBudget * 1.2));
+    } else return;
+    slowFrames = fastFrames = 0;
+    resize();
+  }
   function resize() {
     camera.aspect = innerWidth / innerHeight;
     p.portrait = camera.aspect < 0.85;
     const scale = Math.min(
       devicePixelRatio,
       1.55,
-      Math.sqrt((low ? 560000 : 1320000) / innerWidth / innerHeight),
+      Math.sqrt((low ? Math.min(pixelBudget, 340000) : pixelBudget) / innerWidth / innerHeight),
     );
     renderer.setSize(Math.ceil(innerWidth * scale), Math.ceil(innerHeight * scale), false);
   }
@@ -663,6 +678,7 @@ export function launch() {
     if (lost || (g.page && g.page !== "title")) return;
     const dt = last ? clamp((ms - last) / 1000, 0, 0.15) : 0;
     last = ms;
+    if (!atDesk() || g.page === "title") adapt(dt);
     if (g.page === "title") {
       lift += dt;
       draw(dt);

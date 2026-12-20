@@ -48,10 +48,10 @@ Baseline main f4081cddbd0ab9fe41f0c160a2977f47a4733374. Node 24, npm, Three r180
 | 27 | LSTM gates and candidate state | Manipulate forget, input and output gates plus candidate values. Expose retained memory separately from visible hidden output. | F R T S → 28 |
 | 28 | Cell-state update | Combine retained memory and new information. Replay the same sequence with one gate changed. Show the actual cell and hidden-state equations. | F R T S → 29 |
 | 29 | Time windows and sequence forecasting | Slide a window along one engine’s history. Prevent mixing engines or using future data. Test the forecast on a later segment. | F R T S → 30 |
-| 30 | Training loop, batches and epochs | Feed examples through a working predictor. Step through prediction, loss, gradient and update. Compare batch behavior using the same starting weights. | F R T · browser gate in CI |
-| 31 | Attention | Aim a query at several radio messages. Compare keys, scale scores, normalize and blend values. Change one key and show the redistributed attention. | F R T · browser gate in CI |
-| 32 | End-to-end neural training | Train a small nonlinear model on XOR. Compare with a linear baseline. Inspect all four predictions and recover from an unsuitable learning rate. | F R T · browser gate in CI |
-| 33 | Temperature, sampling and synthesis | Compare distributions using the same random draws. Decode a fresh signal using a new seed. Combine earlier vision and sequence clues to restore the harbor. | F R T · browser gate in CI |
+| 30 | Training loop, batches and epochs | Feed examples through a working predictor. Step through prediction, loss, gradient and update. Compare batch behavior using the same starting weights. | F R T S → 31 |
+| 31 | Attention | Aim a query at several radio messages. Compare keys, scale scores, normalize and blend values. Change one key and show the redistributed attention. | F R T S → 32 |
+| 32 | End-to-end neural training | Train a small nonlinear model on XOR. Compare with a linear baseline. Inspect all four predictions and recover from an unsuitable learning rate. | F R T S → 33 |
+| 33 | Temperature, sampling and synthesis | Compare distributions using the same random draws. Decode a fresh signal using a new seed. Combine earlier vision and sequence clues to restore the harbor. | F R T S → balcony, credits, restored save |
 
 ## Reading the results
 
@@ -73,3 +73,10 @@ Five changed inputs demonstrate the transfer checks. At the receiver an extra re
 
 The journey follows the 33 requested topics, without independent certification against a full set of course notebooks. Device speech depends on the installed voices. The sound mix and physical phone endurance need human checks. Software rendering under CI load is not a speed benchmark for a dedicated graphics card. Check the release workflow's browser log for actual timing samples and the tidewright artifact for visual evidence. Retain the baseline SHA above for rollback.
 
+
+### Release candidate evidence
+
+The final local Chromium playthrough reached all 33 saved transitions, the restored balcony, credits, and a resumed completed game. A second uninterrupted recording from a fresh profile played through the opening and first two missions. Playwright records silent video. The controller was driven with keyboard and pointer input. Headless Chromium 141 with software WebGL, 1100 × 700 CSS pixels and scale 0.63, recorded a title sample at 4.63 s including an intentional 500 ms sampling delay, 7.07 fps over 16 frames, 150 ms median frame interval, 18.2 MB reported JS heap and 4.97 s from dispatch to polling the open lid. Recording and concurrent browser runs were active. This environment missed the performance targets. These figures do not establish physical device frame rates.
+
+The local alias test covered a legacy hash, refresh, Back and cancelling New Game. The [first hosted preview](https://deep-learning-game-fprtgkr9m-kamrans-projects-4c60ae36.vercel.app/) of revision 8902499e80e8f9c37da9dca034d9b27af0da2fc2 returned the new title and entry script for root and the lighthouse alias through Vercel authentication. Production uses the [canonical root](https://deep-learning-game.vercel.app/). Deployment status is recorded against each exact revision in GitHub and Vercel.
+A follow-up added a touchscreen trace skip and frame-time based 3D resolution control. In a separate local software-only test without recording, a 1100 × 700 CSS viewport with lower resolution selected rendered the drive at 1.48 fps before and 2.81 fps after adaptation. The title reached 13.18 fps at 575 × 366. Dispatch to lid observation dropped from 5113 to 2371 ms. These are 24-frame software samples and browser automation latencies, not hardware input measurements. In-game text and control coordinates remain independent of the 3D render scale.

@@ -675,6 +675,11 @@ export class Bench {
       txt("FORECAST  ·  " + this.quantity(), gaugeX + gap * 2.5, y - 19, 11, gold, gap * 5);
     } else {
       const items = this.running ? ["back", "forward"] : ["back", "again"];
+      if (this.running) {
+        const jumpX = gaugeX + gap * 2.5;
+        hit("end", jumpX, y + 24, 19);
+        txt("Skip  »", jumpX, y + 26, 11, gold, gap * 1.8);
+      }
       items.forEach((id, i) => {
         let X = gaugeX + gap * (0.6 + i * 3.9);
         hit(id, X, y, 26);
